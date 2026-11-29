@@ -5911,3 +5911,185 @@ body.modal-open{
   .u-coins-streak{font-size:.6rem;}
   .u-coins-shop{margin-left:0;width:100%;}
 }
+/* ====== МАГАЗИН ====== */
+.shop{
+  position:fixed;
+  inset:0;
+  z-index:1200;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  background:rgba(6,6,7,.82);
+  backdrop-filter:blur(4px);
+}
+.shop[hidden]{display:none;}
+
+.shop-box{
+  width:100%;
+  max-width:620px;
+  max-height:86vh;
+  display:flex;
+  flex-direction:column;
+  background:#0e0e10;
+  border:1px solid rgba(176,142,90,.28);
+  box-shadow:0 24px 70px rgba(0,0,0,.7);
+}
+
+.shop-head{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:16px 18px;
+  border-bottom:1px solid var(--line);
+}
+
+.shop-title{
+  font-family:Georgia,serif;
+  font-size:1.05rem;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:#d8d2c6;
+}
+
+.shop-bal{
+  margin-left:auto;
+  font-family:'Courier New',monospace;
+  font-size:.78rem;
+  letter-spacing:.06em;
+  color:var(--accent);
+}
+
+.shop-x{
+  width:28px;
+  height:28px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border:1px solid var(--line);
+  background:transparent;
+  color:var(--text-dim);
+  font-size:1.1rem;
+  line-height:1;
+  cursor:pointer;
+  transition:border-color .18s, color .18s;
+}
+.shop-x:hover{border-color:var(--accent);color:var(--accent);}
+
+.shop-tabs{
+  display:flex;
+  flex-wrap:wrap;
+  gap:2px;
+  padding:0 18px;
+  border-bottom:1px solid var(--line);
+}
+
+.shop-tab{
+  padding:11px 14px;
+  border:none;
+  border-bottom:2px solid transparent;
+  background:transparent;
+  color:var(--text-dim);
+  font-family:'Courier New',monospace;
+  font-size:.66rem;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  cursor:pointer;
+  transition:color .18s, border-color .18s;
+}
+.shop-tab:hover{color:#d8d2c6;}
+.shop-tab.is-on{color:var(--accent);border-bottom-color:var(--accent);}
+
+.shop-body{
+  flex:1;
+  overflow-y:auto;
+  padding:18px;
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(150px,1fr));
+  gap:12px;
+  align-content:start;
+}
+
+.shop-item{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  padding:12px;
+  border:1px solid var(--line);
+  background:rgba(255,255,255,.012);
+  transition:border-color .18s;
+}
+.shop-item:hover{border-color:rgba(176,142,90,.4);}
+.shop-item.is-owned{border-color:rgba(176,142,90,.45);}
+.shop-item.is-worn{border-color:var(--accent);}
+
+.shop-item-name{
+  font-family:Georgia,serif;
+  font-size:.9rem;
+  color:#d8d2c6;
+  line-height:1.3;
+}
+
+.shop-item-kind{
+  font-family:'Courier New',monospace;
+  font-size:.58rem;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--text-dim);
+  opacity:.65;
+}
+
+.shop-item-price{
+  font-family:'Courier New',monospace;
+  font-size:.72rem;
+  letter-spacing:.06em;
+  color:var(--accent);
+}
+
+.shop-item-btn{
+  margin-top:auto;
+  padding:7px 10px;
+  border:1px solid rgba(176,142,90,.35);
+  background:transparent;
+  color:var(--accent);
+  font-family:'Courier New',monospace;
+  font-size:.62rem;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  cursor:pointer;
+  transition:background .18s, color .18s, border-color .18s;
+}
+.shop-item-btn:hover:not(:disabled){
+  background:rgba(176,142,90,.14);
+  border-color:var(--accent);
+}
+.shop-item-btn:disabled{
+  cursor:default;
+  color:var(--text-dim);
+  border-color:var(--line);
+  opacity:.6;
+}
+.shop-item-btn.is-worn{
+  color:#12120f;
+  background:var(--accent);
+  border-color:var(--accent);
+}
+
+.shop-msg{
+  margin:0;
+  padding:0 18px;
+  font-family:'Courier New',monospace;
+  font-size:.64rem;
+  letter-spacing:.08em;
+  color:var(--text-dim);
+  min-height:1.1em;
+}
+.shop-msg:not(:empty){padding-bottom:14px;}
+.shop-msg.is-err{color:#c96b5a;}
+
+@media (max-width:560px){
+  .shop{padding:0;}
+  .shop-box{max-width:none;max-height:100vh;height:100vh;border:none;}
+  .shop-body{grid-template-columns:repeat(2,1fr);gap:9px;padding:14px;}
+  .shop-tab{padding:9px 9px;font-size:.6rem;letter-spacing:.08em;}
+}
