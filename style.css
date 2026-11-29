@@ -6109,16 +6109,16 @@ body.modal-open{
 .av-wrap .u-avatar,
 .av-wrap .profile-avatar{
   position:absolute;
-  left:17%;
-  top:18%;
-  width:67%;
-  height:64%;
+  left:18%;
+  top:17%;
+  width:64%;
+  height:66%;
   object-fit:cover;
   object-position:center top;
   z-index:1;
+  display:block;
   border:0;
   border-radius:0;
-  display:block;
 }
 
 /* рамка — во весь квадрат, поверх аватара */
