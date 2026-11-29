@@ -17,18 +17,20 @@ permalink: /moderation.html
     <div id="mod-list"></div>
 
     <div id="mod-people" hidden>
-      <p class="mod-note">Назначать и снимать может только владелец сайта. Модератор проверяет рецензии, но роли не раздаёт.</p>
+      <p class="mod-note">Назначать и снимать может только владелец сайта. Модератор проверяет рецензии, но роли не раздаёт. Пользователь выбирается из списка — по его id, а не по нику.</p>
 
-      <form class="mod-add" id="people-form">
-        <input type="text" id="people-name" placeholder="Имя пользователя" autocomplete="off" required>
+      <div class="mod-add">
+        <input type="text" id="people-name" placeholder="Начните вводить ник" autocomplete="off">
         <select id="people-role">
           <option value="moderator">Модератор</option>
           <option value="user">Обычный пользователь</option>
         </select>
-        <button type="submit" class="review-btn">Применить</button>
-      </form>
+        <button type="button" class="review-btn" id="people-apply">Применить</button>
+      </div>
 
+      <div class="mod-found" id="people-found"></div>
       <p class="mod-error" id="people-msg" hidden></p>
+
       <div class="mod-people" id="people-list"></div>
     </div>
   </div>
@@ -47,6 +49,7 @@ permalink: /moderation.html
   var note = document.getElementById('mod-note');
   var peopleBox = document.getElementById('mod-people');
   var isOwner = false;
+  var picked = null;
 
   /* ---------- рецензии ---------- */
   function render() {
@@ -199,7 +202,124 @@ permalink: /moderation.html
     });
   }
 
-  /* ---------- модераторы (только владелец) ---------- */
+  /* ---------- поиск пользователей ---------- */
+  var searchTimer = null;
+
+  function searchUsers(q) {
+    var box = document.getElementById('people-found');
+    picked = null;
+    box.textContent = '';
+
+    if (!q || q.trim().length < 2) return;
+
+    sb.rpc('find_users', { p_q: q }).then(function (res) {
+      if (res.error) { box.textContent = 'Ошибка поиска: ' + res.error.message; return; }
+      var rows = res.data || [];
+      box.textContent = '';
+
+      if (!rows.length) {
+        box.textContent = 'Никого не найдено.';
+        return;
+      }
+
+      rows.forEach(function (p) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'mod-found-item';
+
+        var n = document.createElement('span');
+        n.className = 'mod-found-name';
+        n.textContent = p.username || 'без имени';
+
+        var i = document.createElement('span');
+        i.className = 'mod-found-id';
+        i.textContent = String(p.id).slice(0, 8) + '…';
+
+        var r = document.createElement('span');
+        r.className = 'mod-found-role';
+        r.textContent = p.role === 'owner' ? 'владелец'
+                       : p.role === 'moderator' ? 'модератор'
+                       : 'пользователь';
+
+        b.appendChild(n);
+        b.appendChild(i);
+        b.appendChild(r);
+
+        b.addEventListener('click', function () {
+          picked = p;
+          document.querySelectorAll('.mod-found-item').forEach(function (x) {
+            x.classList.remove('is-picked');
+          });
+          b.classList.add('is-picked');
+          document.getElementById('people-role').value =
+            p.role === 'owner' ? 'owner' : (p.role === 'moderator' ? 'moderator' : 'user');
+        });
+
+        box.appendChild(b);
+      });
+    });
+  }
+
+  document.getElementById('people-name').addEventListener('input', function () {
+    var v = this.value;
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(function () { searchUsers(v); }, 300);
+  });
+
+  /* ---------- назначение роли по id ---------- */
+  function applyPicked() {
+    var msg = document.getElementById('people-msg');
+    msg.hidden = true;
+
+    if (!picked) {
+      msg.textContent = 'Сначала выберите пользователя из списка.';
+      msg.hidden = false;
+      return;
+    }
+
+    var role = document.getElementById('people-role').value;
+
+    sb.auth.getSession().then(function (s) {
+      if (!s.data.session) { msg.textContent = 'Войдите заново.'; msg.hidden = false; return; }
+      return fetch(SB_URL + '/rest/v1/rpc/set_user_role', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': SB_KEY,
+          'Authorization': 'Bearer ' + s.data.session.access_token
+        },
+        body: JSON.stringify({ p_id: picked.id, p_role: role })
+      }).then(function (r) { return r.json(); });
+    }).then(function (out) {
+      if (!out) return;
+      if (out.ok) {
+        picked = null;
+        document.getElementById('people-name').value = '';
+        document.getElementById('people-found').textContent = '';
+        loadPeople();
+      } else {
+        var map = {
+          auth: 'Войдите заново.',
+          forbidden: 'Назначать может только владелец.',
+          bad_role: 'Неизвестная роль.',
+          not_found: 'Пользователь не найден.',
+          self: 'Свою роль менять нельзя.'
+        };
+        msg.textContent = map[out.error] || 'Не получилось.';
+        msg.hidden = false;
+      }
+    });
+  }
+
+  document.getElementById('people-apply').addEventListener('click', applyPicked);
+
+  /* ---------- список модераторов ---------- */
+  function setRole(id, role) {
+    picked = { id: id };
+    document.getElementById('people-role').value = role;
+    applyPicked();
+  }
+
   function loadPeople() {
     if (!isOwner) return;
     sb.rpc('list_moderators').then(function (res) {
@@ -242,7 +362,7 @@ permalink: /moderation.html
           off.type = 'button';
           off.className = 'mod-person-x';
           off.textContent = 'Снять';
-          off.addEventListener('click', function () { setRole(p.username, 'user'); });
+          off.addEventListener('click', function () { setRole(p.id, 'user'); });
           row.appendChild(off);
         }
 
@@ -250,47 +370,6 @@ permalink: /moderation.html
       });
     });
   }
-
-  function setRole(username, role) {
-    var msg = document.getElementById('people-msg');
-    msg.hidden = true;
-
-    sb.auth.getSession().then(function (s) {
-      if (!s.data.session) { msg.textContent = 'Войдите заново.'; msg.hidden = false; return; }
-      return fetch(SB_URL + '/rest/v1/rpc/set_user_role', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'apikey': SB_KEY,
-          'Authorization': 'Bearer ' + s.data.session.access_token
-        },
-        body: JSON.stringify({ p_username: username, p_role: role })
-      }).then(function (r) { return r.json(); });
-    }).then(function (out) {
-      if (!out) return;
-      if (out.ok) {
-        document.getElementById('people-name').value = '';
-        loadPeople();
-      } else {
-        var map = {
-          auth: 'Войдите заново.',
-          forbidden: 'Назначать может только владелец.',
-          bad_role: 'Неизвестная роль.',
-          not_found: 'Такого пользователя нет.',
-          self: 'Свою роль менять нельзя.'
-        };
-        msg.textContent = map[out.error] || 'Не получилось.';
-        msg.hidden = false;
-      }
-    });
-  }
-
-  document.getElementById('people-form').addEventListener('submit', function (e) {
-    e.preventDefault();
-    var u = document.getElementById('people-name').value.trim();
-    var r = document.getElementById('people-role').value;
-    if (u) setRole(u, r);
-  });
 
   /* ---------- вкладки ---------- */
   document.querySelectorAll('.mod-tab').forEach(function (b) {
