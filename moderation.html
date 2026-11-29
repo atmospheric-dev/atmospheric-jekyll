@@ -8,12 +8,29 @@ permalink: /moderation.html
     <p class="mod-note" id="mod-note">Загрузка…</p>
 
     <div class="mod-tabs">
-      <button type="button" class="mod-tab is-active" data-status="pending">На проверке <span id="c-pending">0</span></button>
-      <button type="button" class="mod-tab" data-status="published">Опубликованные <span id="c-published">0</span></button>
-      <button type="button" class="mod-tab" data-status="rejected">Отклонённые <span id="c-rejected">0</span></button>
+      <button type="button" class="mod-tab is-active" data-tab="pending">На проверке <span id="c-pending">0</span></button>
+      <button type="button" class="mod-tab" data-tab="published">Опубликованные <span id="c-published">0</span></button>
+      <button type="button" class="mod-tab" data-tab="rejected">Отклонённые <span id="c-rejected">0</span></button>
+      <button type="button" class="mod-tab" data-tab="people" id="tab-people" hidden>Модераторы <span id="c-people">0</span></button>
     </div>
 
     <div id="mod-list"></div>
+
+    <div id="mod-people" hidden>
+      <p class="mod-note">Назначать и снимать может только владелец сайта. Модератор проверяет рецензии, но роли не раздаёт.</p>
+
+      <form class="mod-add" id="people-form">
+        <input type="text" id="people-name" placeholder="Имя пользователя" autocomplete="off" required>
+        <select id="people-role">
+          <option value="moderator">Модератор</option>
+          <option value="user">Обычный пользователь</option>
+        </select>
+        <button type="submit" class="review-btn">Применить</button>
+      </form>
+
+      <p class="mod-error" id="people-msg" hidden></p>
+      <div class="mod-people" id="people-list"></div>
+    </div>
   </div>
 </article>
 
@@ -28,7 +45,10 @@ permalink: /moderation.html
   var filter = 'pending';
   var list = document.getElementById('mod-list');
   var note = document.getElementById('mod-note');
+  var peopleBox = document.getElementById('mod-people');
+  var isOwner = false;
 
+  /* ---------- рецензии ---------- */
   function render() {
     list.textContent = '';
     var shown = items.filter(function (r) { return r.status === filter; });
@@ -50,8 +70,9 @@ permalink: /moderation.html
       var head = document.createElement('div');
       head.className = 'mod-head';
 
-      var who = document.createElement('span');
+      var who = document.createElement('a');
       who.className = 'mod-author';
+      who.href = '{{ site.baseurl }}/u.html?id=' + encodeURIComponent(r.user_id || '');
       who.textContent = r.username || 'аноним';
 
       var alb = document.createElement('span');
@@ -178,14 +199,128 @@ permalink: /moderation.html
     });
   }
 
+  /* ---------- модераторы (только владелец) ---------- */
+  function loadPeople() {
+    if (!isOwner) return;
+    sb.rpc('list_moderators').then(function (res) {
+      var box = document.getElementById('people-list');
+      if (res.error) { box.textContent = 'Не удалось загрузить список.'; return; }
+      var rows = res.data || [];
+      document.getElementById('c-people').textContent = rows.length;
+      box.textContent = '';
+
+      if (!rows.length) {
+        box.textContent = 'Пока никого.';
+        return;
+      }
+
+      rows.forEach(function (p) {
+        var row = document.createElement('div');
+        row.className = 'mod-person';
+
+        var img = document.createElement('img');
+        img.className = 'mod-person-av';
+        img.alt = '';
+        img.src = p.avatar ? ('{{ site.baseurl }}' + p.avatar) : ('{{ site.baseurl }}/logo.png');
+        img.onerror = function () { img.src = '{{ site.baseurl }}/logo.png'; };
+
+        var name = document.createElement('a');
+        name.className = 'mod-person-name';
+        name.href = '{{ site.baseurl }}/u.html?id=' + encodeURIComponent(p.id);
+        name.textContent = p.username || 'без имени';
+
+        var role = document.createElement('span');
+        role.className = 'mod-person-role';
+        role.textContent = p.role === 'owner' ? 'владелец' : 'модератор';
+
+        row.appendChild(img);
+        row.appendChild(name);
+        row.appendChild(role);
+
+        if (p.role !== 'owner') {
+          var off = document.createElement('button');
+          off.type = 'button';
+          off.className = 'mod-person-x';
+          off.textContent = 'Снять';
+          off.addEventListener('click', function () { setRole(p.username, 'user'); });
+          row.appendChild(off);
+        }
+
+        box.appendChild(row);
+      });
+    });
+  }
+
+  function setRole(username, role) {
+    var msg = document.getElementById('people-msg');
+    msg.hidden = true;
+
+    sb.auth.getSession().then(function (s) {
+      if (!s.data.session) { msg.textContent = 'Войдите заново.'; msg.hidden = false; return; }
+      return fetch(SB_URL + '/rest/v1/rpc/set_user_role', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': SB_KEY,
+          'Authorization': 'Bearer ' + s.data.session.access_token
+        },
+        body: JSON.stringify({ p_username: username, p_role: role })
+      }).then(function (r) { return r.json(); });
+    }).then(function (out) {
+      if (!out) return;
+      if (out.ok) {
+        document.getElementById('people-name').value = '';
+        loadPeople();
+      } else {
+        var map = {
+          auth: 'Войдите заново.',
+          forbidden: 'Назначать может только владелец.',
+          bad_role: 'Неизвестная роль.',
+          not_found: 'Такого пользователя нет.',
+          self: 'Свою роль менять нельзя.'
+        };
+        msg.textContent = map[out.error] || 'Не получилось.';
+        msg.hidden = false;
+      }
+    });
+  }
+
+  document.getElementById('people-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var u = document.getElementById('people-name').value.trim();
+    var r = document.getElementById('people-role').value;
+    if (u) setRole(u, r);
+  });
+
+  /* ---------- вкладки ---------- */
   document.querySelectorAll('.mod-tab').forEach(function (b) {
     b.addEventListener('click', function () {
       document.querySelectorAll('.mod-tab').forEach(function (x) { x.classList.remove('is-active'); });
       b.classList.add('is-active');
-      filter = b.getAttribute('data-status');
+      var tab = b.getAttribute('data-tab');
+
+      if (tab === 'people') {
+        list.hidden = true;
+        peopleBox.hidden = false;
+        loadPeople();
+        return;
+      }
+
+      list.hidden = false;
+      peopleBox.hidden = true;
+      filter = tab;
       render();
     });
   });
+
+  /* ---------- старт: узнаём роль ---------- */
+  sb.rpc('my_role').then(function (res) {
+    var role = (res && res.data) ? res.data : 'user';
+    if (role === 'owner') {
+      isOwner = true;
+      document.getElementById('tab-people').hidden = false;
+    }
+  }).catch(function () { /* молча */ });
 
   load();
 })();
