@@ -143,8 +143,11 @@ permalink: /u.html
   var GOBLIN_FILES = ['archer-f','archer-m','druid-f','druid-m','bard-f','bard-m',
                       'mage-f','mage-m','knight-f','knight-m','necro-f','necro-m'];
 
-  /* рамки с квадратной картинкой — аватар под них тоже квадратный */
-  var SQUARE = ['prizma','dym','puls','nabrosok','krimson','prizrak','lyuminestsentny'];
+  /* рамки с квадратной формой — остальные круглые */
+  var SQUARE = ['dym','puls','prizrak'];
+
+  /* рамки, чьи картинки удалены и оформление больше не рисуется */
+  var DEAD_FRAMES = ['pepel','virazh','krov','prizma','nabrosok','krimson','lyuminestsentny'];
 
   var KIND_NAMES = {
     music: 'Музыка',
@@ -191,26 +194,6 @@ permalink: /u.html
       wraps[i].classList.remove('av-square','av-round');
       wraps[i].classList.add('av-' + shape);
     }
-
-    var avs = document.querySelectorAll('#u-avatar');
-    for(var j = 0; j < avs.length; j++){
-      avs[j].classList.remove('av-square','av-round');
-      avs[j].classList.add('av-' + shape);
-    }
-  }
-
-  /* краткая подпись под аватаром: что надето */
-  function paintWorn(){
-    var el = document.getElementById('u-worn');
-    if(!el) return;
-
-    var parts = [];
-    if(shopWorn.frame) parts.push('рамка');
-    if(shopWorn.name)  parts.push('ник');
-    if(shopWorn.title) parts.push('титул');
-
-    el.textContent = parts.length ? 'Надета рамка?' : '';
-    el.hidden = true;
   }
 
   /* ================= ПРОСМОТР ФОТО ================= */
@@ -371,7 +354,10 @@ permalink: /u.html
       .maybeSingle()
       .then(function(res){
         var f = res && res.data && res.data.frame;
-        if(!f){ applyShape(null); return; }
+        if(!f || DEAD_FRAMES.indexOf(frameKey(f)) !== -1){
+          applyShape(null);
+          return;
+        }
         el.classList.add('f-' + frameKey(f));
         applyShape(f);
       })
@@ -968,6 +954,12 @@ permalink: /u.html
 
     var list = shopItems.filter(function(it){ return it.kind === shopKind; });
 
+    /* отсекаем рамки, у которых больше нет оформления */
+    list = list.filter(function(it){
+      if(it.kind !== 'frame') return true;
+      return DEAD_FRAMES.indexOf(frameKey(it.id)) === -1;
+    });
+
     if(!list.length){
       body.innerHTML = '<p class="shop-item-kind">Пока пусто.</p>';
       return;
@@ -997,7 +989,7 @@ permalink: /u.html
         avWrap.className = 'av-wrap shop-av av-' + frameShape(it.id);
 
         var circ = document.createElement('span');
-        circ.className = 'shop-prev-in av-' + frameShape(it.id);
+        circ.className = 'shop-prev-in';
         circ.textContent = 'А';
 
         var fr = document.createElement('span');
@@ -1009,10 +1001,10 @@ permalink: /u.html
         card.appendChild(prev);
       }
 
-      var name = document.createElement('div');
-      name.className = 'shop-item-name';
-      name.textContent = it.name;
-      card.appendChild(name);
+      var nameEl = document.createElement('div');
+      nameEl.className = 'shop-item-name';
+      nameEl.textContent = it.name;
+      card.appendChild(nameEl);
 
       var price = document.createElement('div');
       price.className = 'shop-item-price';
