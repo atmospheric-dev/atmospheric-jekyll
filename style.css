@@ -6138,6 +6138,29 @@ body.modal-open{
 .av-wrap.av-round .av-frame{border-radius:50%;}
 .av-wrap.av-square .av-frame{border-radius:2px;}
 
+/* аватар заполняет свой контейнер целиком */
+.av-wrap{position:relative;width:96px;height:96px;display:inline-block;line-height:0;flex:0 0 auto;}
+
+.av-wrap .u-avatar,
+.av-wrap .profile-avatar{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center top;
+  z-index:1;
+  display:block;
+  border:0;
+  border-radius:0;
+}
+
+.av-wrap.av-round .u-avatar,
+.av-wrap.av-round .profile-avatar{border-radius:50%;}
+
+.av-wrap.av-square .u-avatar,
+.av-wrap.av-square .profile-avatar{border-radius:2px;}
+
 /* превью в магазине */
 .shop-prev{
   position:relative;
