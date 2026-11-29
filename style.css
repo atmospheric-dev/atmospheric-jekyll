@@ -6093,3 +6093,66 @@ body.modal-open{
   .shop-body{grid-template-columns:repeat(2,1fr);gap:9px;padding:14px;}
   .shop-tab{padding:9px 9px;font-size:.6rem;letter-spacing:.08em;}
 }
+/* ====== РАМКИ ====== */
+.avatar-frame{
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  padding:4px;
+  border-radius:50%;
+}
+.avatar-frame .u-avatar,
+.avatar-frame .profile-avatar{
+  display:block;
+  border-radius:50%;
+}
+
+/* 1. Латунь — ровное тёплое кольцо с мягким свечением */
+.avatar-frame.f-latun{
+  background:
+    radial-gradient(circle at 30% 25%,
+      #d8b57c 0%, #b08e5a 45%, #6d5632 100%);
+  box-shadow:
+    0 0 0 1px rgba(176,142,90,.55),
+    0 0 18px rgba(176,142,90,.28);
+}
+
+/* 2. Пепел — двойное кольцо, будто обугленный край */
+.avatar-frame.f-pepel{
+  background:#0e0e10;
+  border:1px solid rgba(255,255,255,.10);
+  box-shadow:
+    inset 0 0 0 3px rgba(160,160,165,.30),
+    0 0 14px rgba(120,120,130,.18);
+}
+
+/* 3. Пульс — тонкое кольцо с живой пульсацией */
+.avatar-frame.f-puls{
+  background:transparent;
+  border:1px solid var(--accent);
+  animation:puls-ring 2.6s ease-in-out infinite;
+}
+@keyframes puls-ring{
+  0%,100%{ box-shadow:0 0 0 0 rgba(176,142,90,.35); }
+  50%    { box-shadow:0 0 0 6px rgba(176,142,90,0);   }
+}
+
+/* В карточке магазина */
+.shop-prev{
+  width:56px;
+  height:56px;
+  margin:2px 0 6px;
+}
+.shop-prev-in{
+  width:100%;
+  height:100%;
+  border-radius:50%;
+  background:radial-gradient(circle at 40% 30%, #3a3a3e, #17171a);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-family:Georgia,serif;
+  font-size:1.1rem;
+  color:#c9c3b6;
+}
