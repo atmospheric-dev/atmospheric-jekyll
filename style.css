@@ -6323,3 +6323,35 @@ body.modal-open{
 .user-badge{line-height:1;opacity:.9;}
 .user-badge--mod{font-size:.8em;color:var(--accent);text-shadow:0 0 8px rgba(176,142,90,.45);}
 .user-badge--critic{font-size:.95em;color:var(--text-dim);transform:translateY(.02em);}
+
+
+/* ====== ВСПЛЫВАШКА О НАЧИСЛЕНИИ ====== */
+.coin-toast{
+  position:fixed;
+  right:24px;
+  bottom:24px;
+  z-index:9999;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  max-width:300px;
+  padding:14px 18px;
+  background:#141210;
+  border:1px solid rgba(176,142,90,.5);
+  box-shadow:0 10px 30px rgba(0,0,0,.6);
+  font-family:'Courier New',monospace;
+  font-size:.72rem;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:#e6ddcd;
+  opacity:0;
+  transform:translateY(12px);
+  transition:opacity .3s,transform .3s;
+  pointer-events:none;
+}
+.coin-toast.is-show{opacity:1;transform:translateY(0);}
+.coin-toast .coin{flex:0 0 auto;}
+
+@media (max-width:600px){
+  .coin-toast{right:12px;left:12px;bottom:12px;max-width:none;}
+}
