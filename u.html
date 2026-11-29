@@ -827,5 +827,224 @@ permalink: /u.html
     if(t >= 2 && t <= 4) return 'года';
     return 'лет';
   }
+
+    /* ================= МАГАЗИН ================= */
+
+  var shopItems  = [];
+  var shopOwned  = {};
+  var shopWorn   = {};
+  var shopKind   = 'frame';
+  var shopBal    = 0;
+  var shopRoot   = document.getElementById('shop');
+
+  var KIND_WORD = {
+    frame: 'Рамка',
+    name:  'Ник',
+    title: 'Титул',
+    zine:  'Выпуск'
+  };
+
+  function shopMsg(t, isErr){
+    var m = document.getElementById('shop-msg');
+    if(!m) return;
+    m.textContent = t || '';
+    m.classList.toggle('is-err', !!isErr);
+  }
+
+  function openShop(){
+    if(!myId){ shopMsg('Войдите, чтобы открыть магазин.', true); return; }
+    shopRoot.hidden = false;
+    document.body.classList.add('modal-open');
+    loadShop();
+  }
+
+  function closeShop(){
+    shopRoot.hidden = true;
+    document.body.classList.remove('modal-open');
+    shopMsg('');
+  }
+
+  function loadShop(){
+    shopMsg('');
+    document.getElementById('shop-body').innerHTML =
+      '<p class="shop-item-kind">Загружаем…</p>';
+
+    Promise.all([
+      sb.from('coin_items')
+        .select('id,kind,name,price,sort,issue')
+        .eq('enabled', true)
+        .order('sort'),
+      sb.from('purchases').select('item').eq('user_id', myId),
+      sb.from('wallets').select('balance').eq('user_id', myId).maybeSingle(),
+      sb.from('profiles')
+        .select('frame,name_style,title')
+        .eq('id', myId)
+        .maybeSingle()
+    ]).then(function(res){
+      if(res[0].error){ shopMsg('Не удалось загрузить товары.', true); return; }
+
+      shopItems = res[0].data || [];
+
+      shopOwned = {};
+      (res[1] && res[1].data || []).forEach(function(r){
+        shopOwned[r.item] = true;
+      });
+
+      shopBal = res[2] && res[2].data ? Number(res[2].data.balance || 0) : 0;
+      document.getElementById('shop-bal').textContent = shopBal;
+
+      var p = (res[3] && res[3].data) || {};
+      shopWorn = {
+        frame: p.frame || null,
+        name:  p.name_style || null,
+        title: p.title || null
+      };
+
+      paintShop();
+    }).catch(function(){ shopMsg('Не удалось загрузить товары.', true); });
+  }
+
+  function paintShop(){
+    var body = document.getElementById('shop-body');
+    body.innerHTML = '';
+
+    var list = shopItems.filter(function(it){ return it.kind === shopKind; });
+
+    if(!list.length){
+      body.innerHTML = '<p class="shop-item-kind">Пока пусто.</p>';
+      return;
+    }
+
+    list.forEach(function(it){
+      var card = document.createElement('div');
+      card.className = 'shop-item';
+
+      var owned = !!shopOwned[it.id];
+      var worn  = shopWorn[it.kind] === it.id;
+
+      if(owned) card.classList.add('is-owned');
+      if(worn)  card.classList.add('is-worn');
+
+      var kind = document.createElement('div');
+      kind.className = 'shop-item-kind';
+      kind.textContent = KIND_WORD[it.kind] || '';
+      if(it.issue) kind.textContent += ' №' + it.issue;
+      card.appendChild(kind);
+
+      var name = document.createElement('div');
+      name.className = 'shop-item-name';
+      name.textContent = it.name;
+      card.appendChild(name);
+
+      var price = document.createElement('div');
+      price.className = 'shop-item-price';
+      price.textContent = owned ? 'куплено' : it.price + ' 🪙';
+      card.appendChild(price);
+
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'shop-item-btn';
+
+      if(it.kind === 'zine'){
+        if(owned){
+          btn.textContent = 'Уже ваш';
+          btn.disabled = true;
+        } else {
+          btn.textContent = 'Купить';
+          btn.addEventListener('click', function(){ doBuy(it); });
+        }
+      } else if(worn){
+        btn.textContent = 'Надето';
+        btn.classList.add('is-worn');
+        btn.disabled = true;
+      } else if(owned){
+        btn.textContent = 'Надеть';
+        btn.addEventListener('click', function(){ doEquip(it.id); });
+      } else {
+        btn.textContent = 'Купить';
+        btn.addEventListener('click', function(){ doBuy(it); });
+      }
+
+      if(!owned && it.kind !== 'zine' && it.price > shopBal){
+        btn.disabled = true;
+        btn.textContent = 'Не хватает';
+      }
+
+      card.appendChild(btn);
+      body.appendChild(card);
+    });
+  }
+
+  function doBuy(it){
+    shopMsg('Покупаем…');
+    sb.rpc('buy_item', { p_item: it.id }).then(function(res){
+      var d = res.data;
+      if(res.error || !d){ shopMsg('Не удалось.', true); return; }
+
+      if(!d.ok){
+        if(d.error === 'money')  shopMsg('Не хватает монет.', true);
+        else if(d.error === 'owned') shopMsg('Уже куплено.', true);
+        else shopMsg('Не удалось.', true);
+        return;
+      }
+
+      shopBal = Number(d.balance || 0);
+      document.getElementById('shop-bal').textContent = shopBal;
+      document.getElementById('u-coins-bal').textContent = shopBal;
+      shopOwned[it.id] = true;
+
+      shopMsg('«' + it.name + '» ваш.');
+
+      if(it.kind !== 'zine'){
+        doEquip(it.id);
+      }
+      paintShop();
+    }).catch(function(){ shopMsg('Не удалось.', true); });
+  }
+
+  function doEquip(item){
+    sb.rpc('equip_item', { p_item: item }).then(function(res){
+      var d = res.data;
+      if(res.error || !d || !d.ok){ shopMsg('Не удалось надеть.', true); return; }
+
+      if(d.kind === 'frame')      shopWorn.frame = item;
+      if(d.kind === 'name')       shopWorn.name  = item;
+      if(d.kind === 'title')      shopWorn.title = item;
+
+      shopMsg('Готово.');
+      paintShop();
+    }).catch(function(){ shopMsg('Не удалось надеть.', true); });
+  }
+
+  if(shopRoot){
+    document.getElementById('shop-x').addEventListener('click', closeShop);
+    shopRoot.addEventListener('click', function(e){
+      if(e.target === shopRoot) closeShop();
+    });
+    document.addEventListener('keydown', function(e){
+      if(e.key === 'Escape' && !shopRoot.hidden) closeShop();
+    });
+
+    document.getElementById('shop-tabs').addEventListener('click', function(e){
+      var t = e.target.closest('.shop-tab');
+      if(!t) return;
+      var tabs = this.querySelectorAll('.shop-tab');
+      for(var i = 0; i < tabs.length; i++) tabs[i].classList.remove('is-on');
+      t.classList.add('is-on');
+      shopKind = t.dataset.kind;
+      shopMsg('');
+      paintShop();
+    });
+
+    document.getElementById('u-coins-shop').addEventListener('click', function(e){
+      e.preventDefault();
+      openShop();
+    });
+
+    if(location.hash === '#shop'){
+      openShop();
+    }
+  }
+  
 })();
 </script>
