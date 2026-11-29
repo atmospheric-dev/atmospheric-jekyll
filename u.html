@@ -44,6 +44,14 @@ permalink: /u.html
       </div>
     </div>
 
+    <div class="u-coins" id="u-coins" hidden>
+      <span class="u-coins-icon">🪙</span>
+      <span class="u-coins-bal" id="u-coins-bal">0</span>
+      <span class="u-coins-sep">·</span>
+      <span class="u-coins-streak" id="u-coins-streak"></span>
+      <a class="u-coins-shop" id="u-coins-shop" href="#" hidden>Магазин</a>
+    </div>
+
     <div class="u-meta" id="u-meta"></div>
 
     <h2 class="profile-sub">О себе</h2>
@@ -265,6 +273,7 @@ permalink: /u.html
         loadCollection(p.id);
         loadMedals(p.id);
         loadChallenge(p.id);
+        loadCoins(p.id);
       })
       .catch(function(){ fail(); });
   }
@@ -277,6 +286,79 @@ permalink: /u.html
   }).catch(function(){
     start();
   });
+
+  /* ================= КОШЕЛЁК ================= */
+
+  function loadCoins(id){
+    var wrap = document.getElementById('u-coins');
+    if(!wrap) return;
+
+    /* чужой профиль — строку не показываем вообще */
+    if(!isMine(id)){
+      wrap.hidden = true;
+      return;
+    }
+
+    Promise.all([
+      sb.from('wallets').select('balance').eq('user_id', id).maybeSingle(),
+      sb.from('profiles').select('streak,streak_date').eq('id', id).maybeSingle()
+    ]).then(function(res){
+      var bal    = res[0] && res[0].data ? Number(res[0].data.balance || 0) : 0;
+      var prof   = res[1] && res[1].data ? res[1].data : {};
+      var streak = Number(prof.streak || 0);
+
+      document.getElementById('u-coins-bal').textContent = bal;
+
+      var line = '';
+      if(!streak){
+        line = 'серия не начата';
+      } else {
+        var today = mskToday();
+        var last  = prof.streak_date || null;
+        var alive = last === today || last === shiftDay(today, -1);
+
+        if(!alive){
+          line = 'серия оборвалась — зайди, чтобы начать заново';
+        } else if(last === today){
+          line = 'серия ' + streak + ' ' + dayWord(streak) + ' · сегодня получено';
+        } else {
+          line = 'серия ' + streak + ' ' + dayWord(streak) + ' · зайди за наградой';
+        }
+      }
+
+      document.getElementById('u-coins-streak').textContent = line;
+
+      var shop = document.getElementById('u-coins-shop');
+      if(shop){
+        shop.hidden = false;
+        shop.href = '#shop';
+        shop.textContent = 'Магазин';
+      }
+
+      wrap.hidden = false;
+    }).catch(function(){
+      /* тихо: кошелёк не критичен для страницы */
+    });
+  }
+
+  function mskToday(){
+    var d = new Date(Date.now() + 3 * 3600 * 1000);
+    return d.toISOString().slice(0, 10);
+  }
+
+  function shiftDay(iso, delta){
+    var d = new Date(iso + 'T00:00:00Z');
+    d.setUTCDate(d.getUTCDate() + delta);
+    return d.toISOString().slice(0, 10);
+  }
+
+  function dayWord(n){
+    var t = n % 10, h = n % 100;
+    if(h >= 11 && h <= 14) return 'дней';
+    if(t === 1) return 'день';
+    if(t >= 2 && t <= 4) return 'дня';
+    return 'дней';
+  }
 
   /* ---- отрисовка профиля ---- */
   function render(p){
