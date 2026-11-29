@@ -6214,18 +6214,18 @@ body.modal-open{
   border-radius:inherit;
 }
 
-/* 4. ПУЛЬС — круг, латунное свечение */
+/* 4. ПУЛЬС — квадрат, латунное свечение */
 .av-frame.f-puls::before{
   content:"";
   position:absolute;
-  inset:-2px;
+  inset:0;
   border:2px solid var(--accent);
-  border-radius:50%;
+  border-radius:4px;
   animation:avPuls 2.4s ease-out infinite;
 }
 @keyframes avPuls{
   0%{box-shadow:0 0 0 0 rgba(176,142,90,.5);}
-  70%{box-shadow:0 0 0 9px rgba(176,142,90,0);}
+  70%{box-shadow:0 0 0 6px rgba(176,142,90,0);}
   100%{box-shadow:0 0 0 0 rgba(176,142,90,0);}
 }
 
