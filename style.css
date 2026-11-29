@@ -6108,7 +6108,7 @@ body.modal-open{
 /* аватар живёт только в окне рамки (у твоего PNG окно ~54% ширины, центр выше) */
 .av-wrap .u-avatar,
 .av-wrap .profile-avatar{
-  pposition:absolute;
+  position:absolute;
   left:16%;
   top:15%;
   width:68%;
