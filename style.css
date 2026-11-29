@@ -6251,3 +6251,43 @@ body.modal-open{
     linear-gradient(var(--accent),var(--accent)) 100% 100%/14px 1px no-repeat,
     linear-gradient(var(--accent),var(--accent)) 100% 100%/1px 14px no-repeat;
 }
+/* ====== НИКИ ====== */
+.u-username,
+.shop-name-prev{
+  transition:color .2s, text-shadow .2s, letter-spacing .2s;
+}
+
+.shop-name-prev{
+  font-family:Georgia,serif;
+  font-size:1.5rem;
+  line-height:1.2;
+  margin:2px 0 8px;
+  color:var(--text);
+}
+
+/* Латунный */
+.n-brass{
+  color:#d2ae74 !important;
+  letter-spacing:.04em;
+  text-shadow:0 0 10px rgba(176,142,90,.35);
+}
+
+/* Пепельный */
+.n-thorn{
+  color:#b9c6a8 !important;
+  border-bottom:1px dashed rgba(185,198,168,.45);
+  padding-bottom:2px;
+}
+
+/* Холодный */
+.n-smoke{
+  color:#9a958c !important;
+  text-shadow:0 2px 8px rgba(0,0,0,.8);
+  letter-spacing:.1em;
+}
+
+/* Призрак */
+.n-ghost{
+  color:#e8e2d8 !important;
+  text-shadow:0 0 14px rgba(232,226,216,.5), 0 0 2px rgba(255,255,255,.4);
+}
