@@ -22,7 +22,7 @@
     <div class="qsearch-foot">Enter — открыть поиск целиком · Esc — закрыть</div>
   </div>
 </div>
-  
+
 <script>
 (function(){
   var drop = document.querySelector('.nav-drop');
@@ -164,6 +164,40 @@
   });
 })();
 </script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function () {
+  var link = document.getElementById('nav-mod');
+  if (!link) return;
+
+  function init() {
+    if (!window.supabase) return;
+
+    var sb = window.__atm || window.supabase.createClient(
+      'https://ojqefhakkmwmztxplcqv.supabase.co',
+      'sb_publishable_AKddWEkn4NKRScV70we-dg_HDeKR-yZ'
+    );
+    window.__atm = sb;
+
+    function check() {
+      sb.rpc('my_role').then(function (res) {
+        var role = (res && res.data) ? res.data : 'user';
+        link.hidden = !(role === 'moderator' || role === 'owner');
+      }).catch(function () {
+        link.hidden = true;
+      });
+    }
+
+    check();
+    sb.auth.onAuthStateChange(function () { check(); });
+  }
+
+  if (window.supabase) init();
+  else window.addEventListener('load', init);
+})();
+</script>
+
   <script src="https://vk.ru/js/api/openapi.js"></script>
   {% include notifications-script.html %}
   {% include scripts.html %}
