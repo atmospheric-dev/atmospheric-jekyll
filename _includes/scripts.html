@@ -87,18 +87,51 @@
     crows.querySelectorAll('.crow').forEach(function (btn) {
       btn.addEventListener('click', async function () {
         var value = parseInt(btn.dataset.value, 10);
+
+        /* нужен вход: rate_album начисляет монеты только авторизованным */
+        var token = null;
         try {
-          await fetch(SUPABASE_URL + '/rest/v1/ratings?on_conflict=album,visitor', {
+          var sb = window.__atm;
+          if (sb && sb.auth) {
+            var sess = await sb.auth.getSession();
+            token = sess && sess.data && sess.data.session && sess.data.session.access_token;
+          }
+        } catch (e) { token = null; }
+
+        if (!token) {
+          /* гость — обычная запись без монет */
+          try {
+            await fetch(SUPABASE_URL + '/rest/v1/ratings?on_conflict=album,visitor', {
+              method: 'POST',
+              headers: {
+                'apikey': SUPABASE_KEY,
+                'Authorization': 'Bearer ' + SUPABASE_KEY,
+                'Content-Type': 'application/json',
+                'Prefer': 'resolution=merge-duplicates,return=minimal'
+              },
+              body: JSON.stringify({ album: album, visitor: visitorId(), value: value })
+            });
+            await refresh();
+          } catch (e) { console.warn(e); }
+          return;
+        }
+
+        /* вошедший — через rate_album, с начислением монет */
+        try {
+          var res = await fetch(SUPABASE_URL + '/rest/v1/rpc/rate_album', {
             method: 'POST',
             headers: {
               'apikey': SUPABASE_KEY,
-              'Authorization': 'Bearer ' + SUPABASE_KEY,
-              'Content-Type': 'application/json',
-              'Prefer': 'resolution=merge-duplicates,return=minimal'
+              'Authorization': 'Bearer ' + token,
+              'Content-Type': 'application/json'
             },
-            body: JSON.stringify({ album: album, visitor: visitorId(), value: value })
+            body: JSON.stringify({ p_album: album, p_value: value })
           });
+          var r = await res.json();
           await refresh();
+          if (r && r.ok && r.coins && typeof window.showCoinToast === 'function') {
+            window.showCoinToast(r.coins);
+          }
         } catch (e) { console.warn(e); }
       });
     });
