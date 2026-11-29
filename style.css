@@ -6313,3 +6313,8 @@ body.modal-open{
     0 0 4px rgba(176,142,90,.35);
   flex:none;
 }
+/* ники в комментариях */
+.comment-author.n-brass{color:#d2ae74;letter-spacing:.04em;text-shadow:0 0 10px rgba(176,142,90,.45);}
+.comment-author.n-thorn{color:#b9c6a8;border-bottom:1px dashed rgba(185,198,168,.5);padding-bottom:1px;}
+.comment-author.n-smoke{color:#9a958c;letter-spacing:.1em;text-shadow:0 2px 8px rgba(0,0,0,.9);}
+.comment-author.n-ghost{color:#e8e2d8;letter-spacing:.03em;text-shadow:0 0 14px rgba(232,226,216,.55),0 0 2px rgba(255,255,255,.5);}
