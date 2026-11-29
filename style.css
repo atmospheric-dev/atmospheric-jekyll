@@ -6099,8 +6099,9 @@ body.modal-open{
   display:inline-flex;
   align-items:center;
   justify-content:center;
-  padding:4px;
+  padding:5px;
   border-radius:50%;
+  isolation:isolate;
 }
 .avatar-frame .u-avatar,
 .avatar-frame .profile-avatar{
@@ -6108,36 +6109,89 @@ body.modal-open{
   border-radius:50%;
 }
 
-/* 1. Латунь — ровное тёплое кольцо с мягким свечением */
+/* 1. ЛАТУНЬ — плотное металлическое кольцо с насечкой */
 .avatar-frame.f-latun{
   background:
-    radial-gradient(circle at 30% 25%,
-      #d8b57c 0%, #b08e5a 45%, #6d5632 100%);
+    repeating-conic-gradient(
+      from 0deg,
+      #e8c88f 0deg 6deg,
+      #8a6a3a 6deg 12deg
+    );
   box-shadow:
-    0 0 0 1px rgba(176,142,90,.55),
-    0 0 18px rgba(176,142,90,.28);
+    0 0 0 2px #1a1610,
+    0 0 0 3px rgba(176,142,90,.45);
+}
+.avatar-frame.f-latun::before{
+  content:"";
+  position:absolute;
+  inset:3px;
+  border-radius:50%;
+  background:#111012;
+  z-index:-1;
+}
+.avatar-frame.f-latun::after{
+  content:"";
+  position:absolute;
+  inset:-6px;
+  border-radius:50%;
+  background:radial-gradient(circle,
+    rgba(176,142,90,.30), transparent 70%);
+  z-index:-2;
 }
 
-/* 2. Пепел — двойное кольцо, будто обугленный край */
-.avatar-frame.f-pepel{
-  background:#0e0e10;
-  border:1px solid rgba(255,255,255,.10);
-  box-shadow:
-    inset 0 0 0 3px rgba(160,160,165,.30),
-    0 0 14px rgba(120,120,130,.18);
+/* 2. ТЕРНОВНИК — кольцо с колючками */
+.avatar-frame.f-ternovnik{
+  padding:7px;
+  background:#2a2430;
+  box-shadow:0 0 0 1px #6b5a78;
+}
+.avatar-frame.f-ternovnik::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:50%;
+  background:
+    conic-gradient(
+      from 12deg,
+      transparent 0deg 18deg,
+      #9d8ab0 18deg 22deg,
+      transparent 22deg 40deg
+    ),
+    conic-gradient(
+      from 192deg,
+      transparent 0deg 18deg,
+      #9d8ab0 18deg 22deg,
+      transparent 22deg 40deg
+    );
+  mask:radial-gradient(circle, transparent 62%, #000 63%, #000 78%, transparent 79%);
+  -webkit-mask:radial-gradient(circle, transparent 62%, #000 63%, #000 78%, transparent 79%);
+  z-index:-1;
 }
 
-/* 3. Пульс — тонкое кольцо с живой пульсацией */
-.avatar-frame.f-puls{
-  background:transparent;
-  border:1px solid var(--accent);
-  animation:puls-ring 2.6s ease-in-out infinite;
+/* 3. КРОВЬ — неровный край, стекающие капли */
+.avatar-frame.f-krov{
+  padding:6px;
+  background:#2a0e10;
+  box-shadow:0 0 0 1px #6d1b1f;
 }
-@keyframes puls-ring{
-  0%,100%{ box-shadow:0 0 0 0 rgba(176,142,90,.35); }
-  50%    { box-shadow:0 0 0 6px rgba(176,142,90,0);   }
+.avatar-frame.f-krov::before{
+  content:"";
+  position:absolute;
+  inset:-4px;
+  border-radius:
+    50% 48% 52% 50% /
+    48% 52% 48% 52%;
+  background:
+    radial-gradient(circle at 50% 0%,   #b02530 0 7px, transparent 8px),
+    radial-gradient(circle at 88% 62%,  #8e1c26 0 6px, transparent 7px),
+    radial-gradient(circle at 14% 40%,  #8e1c26 0 5px, transparent 6px);
+  animation:krov-drip 4.5s ease-in-out infinite;
+  z-index:-1;
 }
-
+@keyframes krov-drip{
+  0%,100%{ transform:translateY(0); }
+  50%    { transform:translateY(2px); }
+}
 /* В карточке магазина */
 .shop-prev{
   width:56px;
