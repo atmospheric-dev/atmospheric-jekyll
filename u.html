@@ -196,6 +196,24 @@ permalink: /u.html
     }
   }
 
+  /* ================= НИК ================= */
+
+  function nickKey(item){
+    return String(item || '').replace('name_', '');
+  }
+
+  function paintNick(item){
+    var el = document.getElementById('u-username');
+    if(!el) return;
+
+    var cls = el.className.split(' ').filter(function(c){
+      return c.indexOf('n-') !== 0;
+    });
+    el.className = cls.join(' ');
+
+    if(item) el.classList.add('n-' + nickKey(item));
+  }
+
   /* ================= ПРОСМОТР ФОТО ================= */
 
   var viewer = {
@@ -340,20 +358,26 @@ permalink: /u.html
     start();
   });
 
-  /* ================= РАМКА ================= */
+  /* ================= РАМКА И НИК ================= */
 
   function loadFrame(id){
     var el = document.getElementById('u-frame');
-    if(!el) return;
-
-    el.className = 'av-frame';
 
     sb.from('profiles')
-      .select('frame')
+      .select('frame,name_style')
       .eq('id', id)
       .maybeSingle()
       .then(function(res){
-        var f = res && res.data && res.data.frame;
+        var d = res && res.data;
+        var f = d && d.frame;
+        var n = d && d.name_style;
+
+        paintNick(n);
+
+        if(!el) return;
+
+        el.className = 'av-frame';
+
         if(!f || DEAD_FRAMES.indexOf(frameKey(f)) !== -1){
           applyShape(null);
           return;
@@ -361,7 +385,10 @@ permalink: /u.html
         el.classList.add('f-' + frameKey(f));
         applyShape(f);
       })
-      .catch(function(){ applyShape(null); });
+      .catch(function(){
+        paintNick(null);
+        applyShape(null);
+      });
   }
 
   /* ================= КОШЕЛЁК ================= */
@@ -864,14 +891,6 @@ permalink: /u.html
       .catch(function(){});
   }
 
-  function ageWord(n){
-    var t = n % 10, h = n % 100;
-    if(h >= 11 && h <= 14) return 'лет';
-    if(t === 1) return 'год';
-    if(t >= 2 && t <= 4) return 'года';
-    return 'лет';
-  }
-
   /* ================= МАГАЗИН ================= */
 
   var shopItems  = [];
@@ -1001,6 +1020,14 @@ permalink: /u.html
         card.appendChild(prev);
       }
 
+      if(it.kind === 'name'){
+        var namePrev = document.createElement('div');
+        namePrev.className = 'shop-name-prev';
+        namePrev.textContent = 'Jpeg';
+        namePrev.classList.add('n-' + nickKey(it.id));
+        card.appendChild(namePrev);
+      }
+
       var nameEl = document.createElement('div');
       nameEl.className = 'shop-item-name';
       nameEl.textContent = it.name;
@@ -1090,6 +1117,10 @@ permalink: /u.html
         }
       }
 
+      if(d.kind === 'name'){
+        paintNick(item);
+      }
+
       shopMsg('Готово.');
       paintShop();
     }).catch(function(){ shopMsg('Не удалось надеть.', true); });
@@ -1124,6 +1155,10 @@ permalink: /u.html
           var fr = document.getElementById('u-frame');
           if(fr) fr.className = 'av-frame';
           applyShape(null);
+        }
+
+        if(!kindOnly || kindOnly === 'name'){
+          paintNick(null);
         }
 
         shopMsg(label);
