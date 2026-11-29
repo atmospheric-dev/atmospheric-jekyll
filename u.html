@@ -315,7 +315,6 @@ permalink: /u.html
     var wrap = document.getElementById('u-coins');
     if(!wrap) return;
 
-    /* чужой профиль — строку не показываем вообще */
     if(!isMine(id)){
       wrap.hidden = true;
       return;
@@ -358,9 +357,7 @@ permalink: /u.html
       }
 
       wrap.hidden = false;
-    }).catch(function(){
-      /* тихо: кошелёк не критичен для страницы */
-    });
+    }).catch(function(){});
   }
 
   function mskToday(){
@@ -382,7 +379,6 @@ permalink: /u.html
     return 'дней';
   }
 
-  /* ---- отрисовка профиля ---- */
   function render(p){
     loading.hidden = true;
     box.hidden = false;
@@ -409,14 +405,7 @@ permalink: /u.html
     if(p.city) meta.push(p.city);
     if(p.gender === 'male')   meta.push('Мужской');
     if(p.gender === 'female') meta.push('Женский');
-    if(p.birthdate){
-      var b = new Date(p.birthdate);
-      var now = new Date();
-      var age = now.getFullYear() - b.getFullYear();
-      var m = now.getMonth() - b.getMonth();
-      if(m < 0 || (m === 0 && now.getDate() < b.getDate())) age--;
-      if(age > 0 && age < 120) meta.push(age + ' ' + ageWord(age));
-    }
+
     document.getElementById('u-meta').textContent = meta.join(' · ');
 
     var about = document.getElementById('u-about');
@@ -817,7 +806,7 @@ permalink: /u.html
           wrap.appendChild(img);
         });
       })
-      .catch(function(){ /* молча */ });
+      .catch(function(){});
   }
 
   function ageWord(n){
@@ -828,7 +817,7 @@ permalink: /u.html
     return 'лет';
   }
 
-    /* ================= МАГАЗИН ================= */
+  /* ================= МАГАЗИН ================= */
 
   var shopItems  = [];
   var shopOwned  = {};
@@ -931,6 +920,22 @@ permalink: /u.html
       if(it.issue) kind.textContent += ' №' + it.issue;
       card.appendChild(kind);
 
+      if(it.kind === 'frame'){
+        var prev = document.createElement('div');
+        prev.className = 'shop-prev';
+
+        var ring = document.createElement('div');
+        ring.className = 'avatar-frame f-' + it.id.replace('frame_', '');
+
+        var inside = document.createElement('div');
+        inside.className = 'shop-prev-in';
+        inside.textContent = 'А';
+
+        ring.appendChild(inside);
+        prev.appendChild(ring);
+        card.appendChild(prev);
+      }
+
       var name = document.createElement('div');
       name.className = 'shop-item-name';
       name.textContent = it.name;
@@ -997,8 +1002,9 @@ permalink: /u.html
 
       if(it.kind !== 'zine'){
         doEquip(it.id);
+      } else {
+        paintShop();
       }
-      paintShop();
     }).catch(function(){ shopMsg('Не удалось.', true); });
   }
 
@@ -1045,6 +1051,6 @@ permalink: /u.html
       openShop();
     }
   }
-  
+
 })();
 </script>
