@@ -5687,3 +5687,141 @@ body.modal-open{
   .mod-person{flex-wrap:wrap;}
   .mod-person-name{flex:1 1 100%;}
 }
+/* ========================================================
+   МОДЕРАЦИЯ: НАЗНАЧЕНИЕ РОЛЕЙ
+   ======================================================== */
+
+.mod-found{
+  display:flex;
+  flex-direction:column;
+  margin:0 0 18px;
+}
+
+.mod-found-item{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  width:100%;
+  text-align:left;
+  background:none;
+  border:0;
+  border-bottom:1px solid var(--line);
+  padding:.6rem 0;
+  cursor:pointer;
+  color:var(--text);
+  font-family:Georgia,serif;
+  font-size:.92rem;
+  transition:color .2s,background .2s;
+}
+.mod-found-item:hover{color:var(--accent);background:rgba(176,142,90,.05);}
+.mod-found-item.is-picked{color:var(--accent);background:rgba(176,142,90,.1);}
+
+.mod-found-name{
+  flex:1 1 auto;
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+.mod-found-id,
+.mod-found-role{
+  font-family:'Courier New',monospace;
+  font-size:.64rem;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  color:var(--text-dim);
+  white-space:nowrap;
+}
+.mod-found-role{color:var(--accent);opacity:.75;}
+
+.mod-add{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  align-items:stretch;
+  margin:0 0 20px;
+}
+.mod-add input,
+.mod-add select{
+  font-family:'Courier New',monospace;
+  font-size:.78rem;
+  letter-spacing:.04em;
+  color:var(--text);
+  background:rgba(0,0,0,.25);
+  border:1px solid var(--line);
+  padding:.55rem .8rem;
+  outline:none;
+  transition:border-color .2s;
+}
+.mod-add input{flex:1 1 220px;min-width:0;}
+.mod-add input:focus,
+.mod-add select:focus{border-color:var(--accent);}
+.mod-add input::placeholder{color:var(--text-dim);}
+.mod-add .review-btn{margin:0;}
+
+.mod-error{
+  color:#c98080;
+  font-size:.82rem;
+  margin:0 0 16px;
+}
+
+.mod-person{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  padding:12px 0;
+  border-bottom:1px solid var(--line);
+}
+.mod-person:last-child{border-bottom:0;}
+
+.mod-person-av{
+  width:36px;
+  height:36px;
+  flex:0 0 36px;
+  object-fit:cover;
+  object-position:top center;
+  border:1px solid var(--line);
+  background:rgba(0,0,0,.3);
+}
+
+.mod-person-name{
+  flex:1 1 auto;
+  min-width:0;
+  color:var(--text);
+  text-decoration:none;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.mod-person-name:hover{color:var(--accent);opacity:1;}
+
+.mod-person-role{
+  font-family:'Courier New',monospace;
+  font-size:.64rem;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  color:var(--accent);
+  opacity:.75;
+  white-space:nowrap;
+}
+
+.mod-person-x{
+  font-family:'Courier New',monospace;
+  font-size:.66rem;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:var(--text-dim);
+  background:none;
+  border:1px solid var(--line);
+  padding:.35rem .8rem;
+  cursor:pointer;
+  white-space:nowrap;
+  transition:color .2s,border-color .2s;
+}
+.mod-person-x:hover{color:var(--accent);border-color:var(--accent);}
+
+@media (max-width:600px){
+  .mod-person{flex-wrap:wrap;}
+  .mod-person-name{flex:1 1 100%;}
+}
