@@ -620,7 +620,7 @@
         }
 
         /* начисление монет */
-        if (r.coins) showCoinToast(r.coins);
+        if (r.coins) showCoinToast(r.coins, '+' + r.coins + ' за комментарий');
       } catch (err) {
         console.warn(err);
         note.textContent = 'Ошибка отправки.';
