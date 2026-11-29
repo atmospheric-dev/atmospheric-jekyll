@@ -1,0 +1,130 @@
+<script>
+(function () {
+  function client() {
+    if (window.__atm) return window.__atm;
+    if (!window.supabase) return null;
+    window.__atm = window.supabase.createClient(
+      'https://ojqefhakkmwmztxplcqv.supabase.co',
+      'sb_publishable_AKddWEkn4NKRScV70we-dg_HDeKR-yZ'
+    );
+    return window.__atm;
+  }
+
+  function toast(text, sub) {
+    var box = document.createElement('div');
+    box.className = 'coin-toast';
+
+    var icon = document.createElement('span');
+    icon.className = 'coin-toast-icon';
+    icon.textContent = '🪙';
+
+    var body = document.createElement('span');
+    body.className = 'coin-toast-body';
+
+    var main = document.createElement('span');
+    main.className = 'coin-toast-main';
+    main.textContent = text;
+
+    body.appendChild(main);
+
+    if (sub) {
+      var small = document.createElement('span');
+      small.className = 'coin-toast-sub';
+      small.textContent = sub;
+      body.appendChild(small);
+    }
+
+    box.appendChild(icon);
+    box.appendChild(body);
+    document.body.appendChild(box);
+
+    setTimeout(function () { box.classList.add('is-out'); }, 3400);
+    setTimeout(function () { box.remove(); }, 4000);
+  }
+
+  function claim(sb) {
+    var key = 'atm:coin-claim';
+    var now = Date.now();
+
+    try {
+      var last = parseInt(localStorage.getItem(key) || '0', 10);
+      if (now - last < 30 * 60 * 1000) return;
+    } catch (e) {}
+
+    sb.auth.getSession().then(function (res) {
+      var session = res && res.data ? res.data.session : null;
+      if (!session) return;
+
+      return sb.rpc('claim_daily').then(function (r) {
+        var d = r && r.data;
+        try { localStorage.setItem(key, String(now)); } catch (e) {}
+        if (!d || !d.ok) return;
+
+        var left = '';
+        if (d.streak < 7) left = 'День ' + d.streak + ' · до 10 монет осталось ' + (7 - d.streak);
+        else if (d.streak < 14) left = 'День ' + d.streak + ' · до 12 монет осталось ' + (14 - d.streak);
+        else if (d.streak < 21) left = 'День ' + d.streak + ' · до 15 монет осталось ' + (21 - d.streak);
+        else left = 'День ' + d.streak + ' · серия держится';
+
+        toast('+' + d.amount + ' гоблинкойнов', left + ' · всего ' + d.balance);
+      });
+    }).catch(function () {});
+  }
+
+  function boot() {
+    var sb = client();
+    if (!sb) return;
+
+    sb.auth.onAuthStateChange(function (event) {
+      if (event === 'SIGNED_IN') claim(sb);
+    });
+
+    claim(sb);
+  }
+
+  if (window.supabase) boot();
+  else window.addEventListener('load', boot);
+})();
+</script>
+
+<style>
+.coin-toast{
+  position:fixed;
+  right:20px;
+  bottom:20px;
+  z-index:9999;
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+  max-width:320px;
+  padding:.7rem .9rem;
+  background:#121110;
+  border:1px solid #b08e5a;
+  color:#b08e5a;
+  font-family:'Courier New',monospace;
+  font-size:.7rem;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  box-shadow:0 8px 26px rgba(0,0,0,.55);
+  animation:coinIn .3s ease-out;
+  transition:opacity .45s, transform .45s;
+}
+.coin-toast.is-out{opacity:0;transform:translateY(10px);}
+.coin-toast-icon{font-size:1rem;line-height:1.2;}
+.coin-toast-body{display:flex;flex-direction:column;gap:.25rem;}
+.coin-toast-main{font-weight:bold;}
+.coin-toast-sub{
+  font-size:.62rem;
+  color:#8a7f6a;
+  text-transform:none;
+  letter-spacing:.03em;
+  line-height:1.35;
+}
+@keyframes coinIn{
+  from{opacity:0;transform:translateY(14px);}
+  to{opacity:1;transform:translateY(0);}
+}
+@media (max-width:720px){
+  .coin-toast{left:12px;right:12px;bottom:12px;max-width:none;}
+}
+</style>
