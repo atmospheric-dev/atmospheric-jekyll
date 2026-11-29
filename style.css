@@ -5825,3 +5825,26 @@ body.modal-open{
   .mod-person{flex-wrap:wrap;}
   .mod-person-name{flex:1 1 100%;}
 }
+/* ====== УДАЛЁННЫЙ КОММЕНТАРИЙ ====== */
+.comment.is-deleted .comment-author{opacity:.55;}
+.comment-text-deleted{
+  font-style:italic;
+  color:var(--text-dim);
+  opacity:.8;
+}
+
+.comment-del{
+  font-family:'Courier New',monospace;
+  font-size:.62rem;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  color:var(--text-dim);
+  background:none;
+  border:0;
+  padding:0;
+  margin-left:auto;
+  cursor:pointer;
+  opacity:.6;
+  transition:color .2s,opacity .2s;
+}
+.comment-del:hover{color:var(--accent);opacity:1;}
