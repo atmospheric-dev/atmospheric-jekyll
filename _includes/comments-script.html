@@ -8,6 +8,7 @@
 
   var sb = null;
   var currentUser = null;
+  var isMod = false;
 
   var REACTIONS = ['🖤','💀','🔥','💩','🤡','👎'];
   var myReactions = {};
@@ -24,6 +25,13 @@
       var s = await sb.auth.getSession();
       currentUser = (s && s.data && s.data.session && s.data.session.user) || null;
     } catch (e) { currentUser = null; }
+
+    if (currentUser) {
+      try {
+        var r = await sb.rpc('my_role');
+        isMod = (r && r.data === 'moderator') || (r && r.data === 'owner');
+      } catch (e) { isMod = false; }
+    }
   }
 
   function visitorId() {
@@ -130,7 +138,7 @@
     /* ---------- загрузка ---------- */
     async function load() {
       try {
-        var url = SUPABASE_URL + '/rest/v1/comments?select=id,parent_id,name,body,created_at,user_id'
+        var url = SUPABASE_URL + '/rest/v1/comments?select=id,parent_id,name,body,created_at,user_id,deleted_at,deleted_by'
           + '&page=eq.' + encodeURIComponent(page)
           + '&order=created_at.asc';
         var res = await fetch(url, {
@@ -234,15 +242,28 @@
             + encodeURIComponent(c.user_id) + '">' + esc(c.name) + '</a>'
           : '<span class="comment-author">' + esc(c.name) + '</span>';
 
-        var html = '<div class="comment" id="comment-' + c.id + '" data-id="' + c.id + '">'
+        var isDeleted = !!c.deleted_at;
+        var canDelete = !isDeleted && currentUser && (c.user_id === currentUser.id || isMod);
+
+        var bodyHtml = isDeleted
+          ? '<div class="comment-text comment-text-deleted">'
+            + (c.deleted_by === 'user' ? 'Комментарий удалён автором' : 'Комментарий удалён модератором')
+            + '</div>'
+          : '<div class="comment-text">' + esc(c.body).replace(/\n/g, '<br>') + '</div>';
+
+        var html = '<div class="comment' + (isDeleted ? ' is-deleted' : '') + '" id="comment-' + c.id + '" data-id="' + c.id + '">'
           + '<div class="comment-head">'
           +   author
           +   '<span class="comment-date">' + fmtDate(c.created_at) + '</span>'
+          +   (canDelete ? '<button type="button" class="comment-del" data-id="' + c.id + '" title="Удалить комментарий">удалить</button>' : '')
           + '</div>'
-          + '<div class="comment-text">' + esc(c.body).replace(/\n/g, '<br>') + '</div>'
-          + reactionsBar(c.id, agg);
+          + bodyHtml;
 
-        if (depth < 1) {
+        if (!isDeleted) {
+          html += reactionsBar(c.id, agg);
+        }
+
+        if (!isDeleted && depth < 1) {
           html += '<button type="button" class="comment-reply" data-id="' + c.id
                 + '" data-name="' + esc(c.name) + '">Ответить</button>';
         }
@@ -302,6 +323,36 @@
     }
 
     load();
+
+    /* ---------- удаление комментария (автор / модератор) ---------- */
+    list.addEventListener('click', async function (e) {
+      var delBtn = e.target.closest('.comment-del');
+      if (!delBtn) return;
+      if (!confirm('Удалить комментарий? Ветка ответов останется.')) return;
+
+      delBtn.disabled = true;
+      try {
+        var sess = await sb.auth.getSession();
+        var token = (sess && sess.data && sess.data.session && sess.data.session.access_token) || SUPABASE_KEY;
+
+        var res = await fetch(SUPABASE_URL + '/rest/v1/rpc/delete_comment', {
+          method: 'POST',
+          headers: {
+            'apikey': SUPABASE_KEY,
+            'Authorization': 'Bearer ' + token,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ p_id: Number(delBtn.dataset.id) })
+        });
+
+        var r = await res.json();
+        if (!r.ok) throw new Error(r.error || 'fail');
+        load();
+      } catch (err) {
+        console.warn(err);
+        delBtn.disabled = false;
+      }
+    });
 
     /* ---------- клик по реакции ---------- */
     list.addEventListener('click', async function (e) {
