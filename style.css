@@ -5848,3 +5848,66 @@ body.modal-open{
   transition:color .2s,opacity .2s;
 }
 .comment-del:hover{color:var(--accent);opacity:1;}
+/* ====== ПРОФИЛЬ: СТРОКА КОШЕЛЬКА ====== */
+.u-coins{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:8px;
+  margin:16px 0 4px;
+  padding:9px 12px;
+  background:rgba(176,142,90,.05);
+  border:1px solid rgba(176,142,90,.22);
+  font-family:'Courier New',monospace;
+  font-size:.68rem;
+  letter-spacing:.07em;
+  text-transform:uppercase;
+  color:#b08e5a;
+}
+.u-coins[hidden]{display:none;}
+
+.u-coins-icon{
+  font-size:.85rem;
+  line-height:1;
+  filter:grayscale(.2);
+}
+
+.u-coins-bal{
+  font-weight:bold;
+  font-size:.78rem;
+  letter-spacing:.05em;
+}
+
+.u-coins-sep{color:#5c5449;}
+
+.u-coins-streak{
+  color:#8a7f6a;
+  text-transform:none;
+  letter-spacing:.03em;
+  font-size:.66rem;
+}
+
+.u-coins-shop{
+  margin-left:auto;
+  color:#b08e5a;
+  text-decoration:none;
+  border-bottom:1px solid rgba(176,142,90,.35);
+  padding-bottom:1px;
+  transition:border-color .2s, color .2s;
+}
+.u-coins-shop[hidden]{display:none;}
+.u-coins-shop:hover{
+  color:#e0bc85;
+  border-bottom-color:#e0bc85;
+}
+
+@media (max-width:720px){
+  .u-coins{
+    font-size:.62rem;
+    padding:8px 10px;
+    gap:6px;
+  }
+  .u-coins-bal{font-size:.72rem;}
+  .u-coins-streak{font-size:.6rem;}
+  .u-coins-shop{margin-left:0;width:100%;}
+}
