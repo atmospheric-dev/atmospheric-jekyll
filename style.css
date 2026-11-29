@@ -5609,3 +5609,6 @@ body.modal-open{
   border-color:#7d7469;
   color:#0b0b0a;
 }
+/* ====== КНОПКА МОДЕРАЦИИ В МЕНЮ ====== */
+.topbar-mod{color:var(--accent);}
+.topbar-mod:hover{opacity:.8;}
