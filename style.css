@@ -5578,3 +5578,34 @@ body.modal-open{
   font-style:italic;
   padding:20px 0;
 }
+/* ====== ГОЛОСА ЗА РЕЦЕНЗИИ ====== */
+.review-votes{
+  display:flex;
+  gap:8px;
+  margin:14px 0 0;
+}
+.review-vote{
+  font-family:'Courier New',monospace;
+  font-size:.7rem;
+  letter-spacing:.06em;
+  color:var(--text-dim);
+  background:transparent;
+  border:1px solid var(--line);
+  padding:.3rem .7rem;
+  cursor:pointer;
+  transition:color .18s,border-color .18s,background .18s;
+}
+.review-vote:hover{
+  color:var(--accent);
+  border-color:var(--accent);
+}
+.review-vote.is-on{
+  color:#0b0b0a;
+  background:var(--accent);
+  border-color:var(--accent);
+}
+.review-vote--down.is-on{
+  background:#7d7469;
+  border-color:#7d7469;
+  color:#0b0b0a;
+}
