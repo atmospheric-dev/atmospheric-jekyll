@@ -18,7 +18,10 @@ permalink: /u.html
     <div class="u-hero" id="u-hero">
       <div class="u-medals" id="u-medals"></div>
       <div class="u-hero-inner">
-        <img class="profile-avatar u-avatar" id="u-avatar" src="" alt="">
+        <div class="av-wrap">
+          <img class="profile-avatar u-avatar" id="u-avatar" src="" alt="">
+          <span class="av-frame" id="u-frame"></span>
+        </div>
 
         <div class="profile-id">
           <div class="profile-username u-username" id="u-username">—</div>
@@ -292,6 +295,7 @@ permalink: /u.html
         var p = res.data;
         render(p);
         showActions(p.id);
+        loadFrame(p.id);
         loadCollection(p.id);
         loadMedals(p.id);
         loadChallenge(p.id);
@@ -308,6 +312,26 @@ permalink: /u.html
   }).catch(function(){
     start();
   });
+
+  /* ================= РАМКА ================= */
+
+  function loadFrame(id){
+    var el = document.getElementById('u-frame');
+    if(!el) return;
+
+    el.className = 'av-frame';
+
+    sb.from('profiles')
+      .select('frame')
+      .eq('id', id)
+      .maybeSingle()
+      .then(function(res){
+        var f = res && res.data && res.data.frame;
+        if(!f) return;
+        el.classList.add('f-' + String(f).replace('frame_', ''));
+      })
+      .catch(function(){});
+  }
 
   /* ================= КОШЕЛЁК ================= */
 
@@ -924,15 +948,21 @@ permalink: /u.html
         var prev = document.createElement('div');
         prev.className = 'shop-prev';
 
-        var ring = document.createElement('div');
-        ring.className = 'avatar-frame f-' + it.id.replace('frame_', '');
+        var wrap = document.createElement('div');
+        wrap.className = 'av-wrap';
 
-        var inside = document.createElement('div');
-        inside.className = 'shop-prev-in';
-        inside.textContent = 'А';
+        var circ = document.createElement('span');
+        circ.className = 'shop-prev-in';
+        circ.style.width = '44px';
+        circ.style.height = '44px';
+        circ.textContent = 'А';
 
-        ring.appendChild(inside);
-        prev.appendChild(ring);
+        var fr = document.createElement('span');
+        fr.className = 'av-frame f-' + it.id.replace('frame_', '');
+
+        wrap.appendChild(circ);
+        wrap.appendChild(fr);
+        prev.appendChild(wrap);
         card.appendChild(prev);
       }
 
@@ -1016,6 +1046,11 @@ permalink: /u.html
       if(d.kind === 'frame')      shopWorn.frame = item;
       if(d.kind === 'name')       shopWorn.name  = item;
       if(d.kind === 'title')      shopWorn.title = item;
+
+      var fr = document.getElementById('u-frame');
+      if(fr && d.kind === 'frame'){
+        fr.className = 'av-frame f-' + String(item).replace('frame_', '');
+      }
 
       shopMsg('Готово.');
       paintShop();
