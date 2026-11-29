@@ -6232,3 +6232,26 @@ body.modal-open{
   font-size:1.05rem;
   color:#c9c3b6;
 }
+/* ====== РАМКИ-КАРТИНКИ ====== */
+.av-wrap{
+  position:relative;
+  display:inline-block;
+  line-height:0;
+  flex:0 0 auto;
+}
+.av-wrap .u-avatar,
+.av-wrap .profile-avatar{position:relative;z-index:1;}
+.av-wrap .av-frame{
+  position:absolute;
+  inset:-9%;
+  width:118%;
+  height:118%;
+  z-index:2;
+  pointer-events:none;
+  background-repeat:no-repeat;
+  background-position:center;
+  background-size:contain;
+}
+.av-frame.f-ternovnik{
+  background-image:url("/images/frames/ternovnik.png");
+}
