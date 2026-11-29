@@ -6255,39 +6255,46 @@ body.modal-open{
 .u-username,
 .shop-name-prev{
   transition:color .2s, text-shadow .2s, letter-spacing .2s;
+  font-family:Georgia,serif;
 }
 
 .shop-name-prev{
-  font-family:Georgia,serif;
   font-size:1.5rem;
   line-height:1.2;
   margin:2px 0 8px;
   color:var(--text);
+  min-height:1.3em;
 }
 
 /* Латунный */
-.n-brass{
-  color:#d2ae74 !important;
+.profile-username.n-brass,
+.shop-name-prev.n-brass{
+  color:#d2ae74;
   letter-spacing:.04em;
-  text-shadow:0 0 10px rgba(176,142,90,.35);
+  text-shadow:0 0 10px rgba(176,142,90,.45);
 }
 
-/* Пепельный */
-.n-thorn{
-  color:#b9c6a8 !important;
-  border-bottom:1px dashed rgba(185,198,168,.45);
+/* Терновник */
+.profile-username.n-thorn,
+.shop-name-prev.n-thorn{
+  color:#b9c6a8;
+  letter-spacing:.02em;
+  border-bottom:1px dashed rgba(185,198,168,.5);
   padding-bottom:2px;
 }
 
-/* Холодный */
-.n-smoke{
-  color:#9a958c !important;
-  text-shadow:0 2px 8px rgba(0,0,0,.8);
+/* Дым */
+.profile-username.n-smoke,
+.shop-name-prev.n-smoke{
+  color:#9a958c;
   letter-spacing:.1em;
+  text-shadow:0 2px 8px rgba(0,0,0,.9);
 }
 
 /* Призрак */
-.n-ghost{
-  color:#e8e2d8 !important;
-  text-shadow:0 0 14px rgba(232,226,216,.5), 0 0 2px rgba(255,255,255,.4);
+.profile-username.n-ghost,
+.shop-name-prev.n-ghost{
+  color:#e8e2d8;
+  letter-spacing:.03em;
+  text-shadow:0 0 14px rgba(232,226,216,.55), 0 0 2px rgba(255,255,255,.5);
 }
