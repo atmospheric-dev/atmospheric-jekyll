@@ -6320,6 +6320,6 @@ body.modal-open{
 .comment-author.n-ghost{color:#e8e2d8;letter-spacing:.03em;text-shadow:0 0 14px rgba(232,226,216,.55),0 0 2px rgba(255,255,255,.5);}
 
 .comment-author-wrap{display:inline-flex;align-items:center;gap:.35em;}
-.user-badge{font-size:.75em;line-height:1;opacity:.85;}
-.user-badge--mod{color:var(--accent);text-shadow:0 0 8px rgba(176,142,90,.45);}
-.user-badge--critic{color:var(--text-dim);}
+.user-badge{line-height:1;opacity:.9;}
+.user-badge--mod{font-size:.8em;color:var(--accent);text-shadow:0 0 8px rgba(176,142,90,.45);}
+.user-badge--critic{font-size:.95em;color:var(--text-dim);transform:translateY(.02em);}
