@@ -108,6 +108,28 @@ permalink: /u.html
   <div class="u-viewer-count" id="u-viewer-count"></div>
 </div>
 
+<!-- ===== МАГАЗИН ===== -->
+<div class="shop" id="shop" hidden>
+  <div class="shop-box" role="dialog" aria-modal="true">
+    <div class="shop-head">
+      <span class="shop-title">Магазин</span>
+      <span class="shop-bal"><span id="shop-bal">0</span> 🪙</span>
+      <button type="button" class="shop-x" id="shop-x" aria-label="Закрыть">×</button>
+    </div>
+
+    <div class="shop-tabs" id="shop-tabs">
+      <button type="button" class="shop-tab is-on" data-kind="frame">Рамки</button>
+      <button type="button" class="shop-tab" data-kind="name">Ники</button>
+      <button type="button" class="shop-tab" data-kind="title">Титулы</button>
+      <button type="button" class="shop-tab" data-kind="zine">Журнал</button>
+    </div>
+
+    <div class="shop-body" id="shop-body"></div>
+
+    <p class="shop-msg" id="shop-msg"></p>
+  </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (function(){
