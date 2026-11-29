@@ -251,8 +251,8 @@ permalink: /u.html
     }
 
     var q = sb
-      .from('profiles')
-      .select('id,username,status,about,city,cover_url,fav_albums,gender,birthdate,avatar,created_at');
+      .from('profiles_public')
+      .select('id,username,status,about,city,cover_url,fav_albums,gender,avatar,created_at');
 
     q = uid ? q.eq('id', uid) : q.ilike('username', name);
 
