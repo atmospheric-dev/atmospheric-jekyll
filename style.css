@@ -6170,3 +6170,26 @@ body.modal-open{
 .av-frame.f-krimson        {background-image:url("/images/frames/krimson.png");}
 .av-frame.f-prizrak        {background-image:url("/images/frames/prizrak.png");}
 .av-frame.f-lyuminestsentny{background-image:url("/images/frames/lyuminestsentny.png");}
+
+.shop-reset{
+  margin-left:auto;
+  padding:5px 10px;
+  border:1px solid var(--line);
+  background:transparent;
+  color:var(--text-dim);
+  font-family:'Courier New',monospace;
+  font-size:.58rem;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  cursor:pointer;
+  transition:color .18s, border-color .18s;
+}
+.shop-reset:hover{color:#c96b5a;border-color:#c96b5a;}
+.shop-bal{margin-left:12px;}
+
+/* кнопка «Снять» у надетого товара */
+.shop-item-btn.is-worn{
+  background:transparent;
+  color:var(--accent);
+  border-color:var(--accent);
+}
