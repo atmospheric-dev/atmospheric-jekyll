@@ -6109,10 +6109,10 @@ body.modal-open{
 .av-wrap .u-avatar,
 .av-wrap .profile-avatar{
   pposition:absolute;
-  left:15%;
-  top:16%;
-  width:70%;
-  height:67%;
+  left:16%;
+  top:15%;
+  width:68%;
+  height:70%;
   object-fit:cover;
   object-position:center top;
   z-index:1;
