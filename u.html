@@ -18,7 +18,7 @@ permalink: /u.html
     <div class="u-hero" id="u-hero">
       <div class="u-medals" id="u-medals"></div>
       <div class="u-hero-inner">
-        <div class="av-wrap">
+        <div class="av-wrap av-square" id="u-av-wrap">
           <img class="profile-avatar u-avatar" id="u-avatar" src="" alt="">
           <span class="av-frame" id="u-frame"></span>
         </div>
@@ -142,6 +142,9 @@ permalink: /u.html
   var GOBLIN_FILES = ['archer-f','archer-m','druid-f','druid-m','bard-f','bard-m',
                       'mage-f','mage-m','knight-f','knight-m','necro-f','necro-m'];
 
+  /* рамки с квадратной картинкой — аватар под них тоже квадратный */
+  var SQUARE = ['prizma','dym','puls','nabrosok','krimson','prizrak','lyuminestsentny'];
+
   var KIND_NAMES = {
     music: 'Музыка',
     book:  'Книга',
@@ -168,6 +171,33 @@ permalink: /u.html
   var name   = params.get('name');
 
   var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  /* ================= ФОРМА ПОД РАМКУ ================= */
+
+  function frameKey(item){
+    return String(item || '').replace('frame_', '');
+  }
+
+  function frameShape(item){
+    return SQUARE.indexOf(frameKey(item)) !== -1 ? 'square' : 'round';
+  }
+
+  /* вешает форму на обёртку и аватар: одна функция на профиль и магазин */
+  function applyShape(item){
+    var shape = item ? frameShape(item) : 'round';
+
+    var wraps = document.querySelectorAll('.av-wrap');
+    for(var i = 0; i < wraps.length; i++){
+      wraps[i].classList.remove('av-square','av-round');
+      wraps[i].classList.add('av-' + shape);
+    }
+
+    var avs = document.querySelectorAll('#u-avatar');
+    for(var j = 0; j < avs.length; j++){
+      avs[j].classList.remove('av-square','av-round');
+      avs[j].classList.add('av-' + shape);
+    }
+  }
 
   /* ================= ПРОСМОТР ФОТО ================= */
 
@@ -327,10 +357,11 @@ permalink: /u.html
       .maybeSingle()
       .then(function(res){
         var f = res && res.data && res.data.frame;
-        if(!f) return;
-        el.classList.add('f-' + String(f).replace('frame_', ''));
+        if(!f){ applyShape(null); return; }
+        el.classList.add('f-' + frameKey(f));
+        applyShape(f);
       })
-      .catch(function(){});
+      .catch(function(){ applyShape(null); });
   }
 
   /* ================= КОШЕЛЁК ================= */
@@ -948,21 +979,19 @@ permalink: /u.html
         var prev = document.createElement('div');
         prev.className = 'shop-prev';
 
-        var wrap = document.createElement('div');
-        wrap.className = 'av-wrap';
+        var avWrap = document.createElement('div');
+        avWrap.className = 'av-wrap shop-av av-' + frameShape(it.id);
 
         var circ = document.createElement('span');
-        circ.className = 'shop-prev-in';
-        circ.style.width = '44px';
-        circ.style.height = '44px';
+        circ.className = 'shop-prev-in av-' + frameShape(it.id);
         circ.textContent = 'А';
 
         var fr = document.createElement('span');
-        fr.className = 'av-frame f-' + it.id.replace('frame_', '');
+        fr.className = 'av-frame f-' + frameKey(it.id);
 
-        wrap.appendChild(circ);
-        wrap.appendChild(fr);
-        prev.appendChild(wrap);
+        avWrap.appendChild(circ);
+        avWrap.appendChild(fr);
+        prev.appendChild(avWrap);
         card.appendChild(prev);
       }
 
@@ -1047,9 +1076,12 @@ permalink: /u.html
       if(d.kind === 'name')       shopWorn.name  = item;
       if(d.kind === 'title')      shopWorn.title = item;
 
-      var fr = document.getElementById('u-frame');
-      if(fr && d.kind === 'frame'){
-        fr.className = 'av-frame f-' + String(item).replace('frame_', '');
+      if(d.kind === 'frame'){
+        var fr = document.getElementById('u-frame');
+        if(fr){
+          fr.className = 'av-frame f-' + frameKey(item);
+          applyShape(item);
+        }
       }
 
       shopMsg('Готово.');
