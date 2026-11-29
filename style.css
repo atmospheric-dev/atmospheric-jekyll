@@ -6131,7 +6131,11 @@ body.modal-open{
   height:96px;
   line-height:0;
   overflow:hidden;
+  border-radius:4px;
 }
+
+.av-wrap.av-round{border-radius:50%;}
+.av-wrap.av-square{border-radius:4px;}
 
 .av-wrap .u-avatar,
 .av-wrap .profile-avatar{
