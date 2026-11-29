@@ -116,6 +116,7 @@ permalink: /u.html
   <div class="shop-box" role="dialog" aria-modal="true">
     <div class="shop-head">
       <span class="shop-title">Магазин</span>
+      <button type="button" class="shop-reset" id="shop-reset">Снять всё</button>
       <span class="shop-bal"><span id="shop-bal">0</span> 🪙</span>
       <button type="button" class="shop-x" id="shop-x" aria-label="Закрыть">×</button>
     </div>
@@ -182,7 +183,6 @@ permalink: /u.html
     return SQUARE.indexOf(frameKey(item)) !== -1 ? 'square' : 'round';
   }
 
-  /* вешает форму на обёртку и аватар: одна функция на профиль и магазин */
   function applyShape(item){
     var shape = item ? frameShape(item) : 'round';
 
@@ -197,6 +197,20 @@ permalink: /u.html
       avs[j].classList.remove('av-square','av-round');
       avs[j].classList.add('av-' + shape);
     }
+  }
+
+  /* краткая подпись под аватаром: что надето */
+  function paintWorn(){
+    var el = document.getElementById('u-worn');
+    if(!el) return;
+
+    var parts = [];
+    if(shopWorn.frame) parts.push('рамка');
+    if(shopWorn.name)  parts.push('ник');
+    if(shopWorn.title) parts.push('титул');
+
+    el.textContent = parts.length ? 'Надета рамка?' : '';
+    el.hidden = true;
   }
 
   /* ================= ПРОСМОТР ФОТО ================= */
@@ -1018,9 +1032,9 @@ permalink: /u.html
           btn.addEventListener('click', function(){ doBuy(it); });
         }
       } else if(worn){
-        btn.textContent = 'Надето';
+        btn.textContent = 'Снять';
         btn.classList.add('is-worn');
-        btn.disabled = true;
+        btn.addEventListener('click', function(){ doReset(it.kind); });
       } else if(owned){
         btn.textContent = 'Надеть';
         btn.addEventListener('click', function(){ doEquip(it.id); });
@@ -1089,8 +1103,49 @@ permalink: /u.html
     }).catch(function(){ shopMsg('Не удалось надеть.', true); });
   }
 
+  /* снять всё оформление разом — или только один вид */
+  var RESET_FIELD = { frame: 'frame', name: 'name_style', title: 'title' };
+
+  function doReset(kindOnly){
+    var patch = { frame: null, name_style: null, title: null };
+    var label = 'Оформление снято.';
+
+    if(kindOnly && RESET_FIELD[kindOnly]){
+      patch = {};
+      patch[RESET_FIELD[kindOnly]] = null;
+      label = 'Снято.';
+    }
+
+    shopMsg('Снимаем…');
+
+    sb.from('profiles')
+      .update(patch)
+      .eq('id', myId)
+      .then(function(res){
+        if(res.error){ shopMsg('Не удалось снять.', true); return; }
+
+        if(!kindOnly || kindOnly === 'frame')      shopWorn.frame = null;
+        if(!kindOnly || kindOnly === 'name')       shopWorn.name  = null;
+        if(!kindOnly || kindOnly === 'title')      shopWorn.title = null;
+
+        if(!kindOnly || kindOnly === 'frame'){
+          var fr = document.getElementById('u-frame');
+          if(fr) fr.className = 'av-frame';
+          applyShape(null);
+        }
+
+        shopMsg(label);
+        paintShop();
+      })
+      .catch(function(){ shopMsg('Не удалось снять.', true); });
+  }
+
   if(shopRoot){
     document.getElementById('shop-x').addEventListener('click', closeShop);
+    document.getElementById('shop-reset').addEventListener('click', function(){
+      doReset(null);
+    });
+
     shopRoot.addEventListener('click', function(e){
       if(e.target === shopRoot) closeShop();
     });
