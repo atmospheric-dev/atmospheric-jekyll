@@ -67,6 +67,39 @@
     return out;
   }
 
+  /* склонение слова «монета» */
+  function coinWord(n) {
+    var a = Math.abs(n) % 100, b = a % 10;
+    if (a > 10 && a < 20) return 'монет';
+    if (b === 1) return 'монета';
+    if (b >= 2 && b <= 4) return 'монеты';
+    return 'монет';
+  }
+
+  /* всплывашка «+N монет» */
+  var coinToastTimer = null;
+  function showCoinToast(n, text) {
+    if (!n || Number(n) <= 0) return;
+
+    var el = document.getElementById('coin-toast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'coin-toast';
+      el.className = 'coin-toast';
+      document.body.appendChild(el);
+    }
+
+    el.innerHTML = '<span class="coin"></span><span>'
+      + esc(text || ('+' + n + ' ' + coinWord(n) + ' за комментарий'))
+      + '</span>';
+
+    el.classList.add('is-show');
+    clearTimeout(coinToastTimer);
+    coinToastTimer = setTimeout(function () {
+      el.classList.remove('is-show');
+    }, 3800);
+  }
+
   document.addEventListener('DOMContentLoaded', async function () {
     await initUser();
 
@@ -404,7 +437,6 @@
       if (location.hash.indexOf('#comment-') === 0) {
         var cid = location.hash.slice(1).replace('comment-', '');
 
-        /* помечаем уведомление прочитанным прямо здесь — надёжнее, чем при переходе */
         if (currentUser && cid) {
           (async function () {
             try {
@@ -619,6 +651,9 @@
         } else {
           note.textContent = 'Отправлено. Комментарий появится после проверки.';
         }
+
+        /* начисление монет */
+        if (r.coins) showCoinToast(r.coins);
       } catch (err) {
         console.warn(err);
         note.textContent = 'Ошибка отправки.';
