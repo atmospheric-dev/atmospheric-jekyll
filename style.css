@@ -6130,7 +6130,7 @@ body.modal-open{
   width:96px;
   height:96px;
   line-height:0;
-  overflow:hidden;
+  overflow:visible;
   border-radius:4px;
 }
 
@@ -6166,8 +6166,8 @@ body.modal-open{
   pointer-events:none;
   background:none;
   border:0;
-  box-sizing:border-box;
   border-radius:inherit;
+  overflow:visible;
 }
 
 .av-wrap.av-round .u-avatar,
