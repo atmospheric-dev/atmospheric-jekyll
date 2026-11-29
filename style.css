@@ -6182,3 +6182,11 @@ body.modal-open{
 .av-frame.f-krimson        {background-image:url("/images/frames/krimson.png");}
 .av-frame.f-prizrak        {background-image:url("/images/frames/prizrak.png");}
 .av-frame.f-lyuminestsentny{background-image:url("/images/frames/lyuminestsentny.png");}
+.av-wrap .profile-avatar.u-avatar{
+  left:17% !important;
+  top:18% !important;
+  width:67% !important;
+  height:64% !important;
+  object-fit:cover !important;
+  object-position:center top !important;
+}
