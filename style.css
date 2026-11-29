@@ -6097,12 +6097,13 @@ body.modal-open{
 /* ====== РАМКИ-КАРТИНКИ ====== */
 .av-wrap{
   position:relative;
-  display:inline-block;
-  flex:0 0 auto;
+  display:block;          /* было inline-block */
   width:96px;
   height:96px;
+  min-width:96px;
+  min-height:96px;
   line-height:0;
-  overflow:visible;
+  flex:0 0 auto;
 }
 
 /* аватар живёт только в окне рамки (у твоего PNG окно ~54% ширины, центр выше) */
