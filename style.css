@@ -6318,3 +6318,8 @@ body.modal-open{
 .comment-author.n-thorn{color:#b9c6a8;border-bottom:1px dashed rgba(185,198,168,.5);padding-bottom:1px;}
 .comment-author.n-smoke{color:#9a958c;letter-spacing:.1em;text-shadow:0 2px 8px rgba(0,0,0,.9);}
 .comment-author.n-ghost{color:#e8e2d8;letter-spacing:.03em;text-shadow:0 0 14px rgba(232,226,216,.55),0 0 2px rgba(255,255,255,.5);}
+
+.comment-author-wrap{display:inline-flex;align-items:center;gap:.35em;}
+.user-badge{font-size:.75em;line-height:1;opacity:.85;}
+.user-badge--mod{color:var(--accent);text-shadow:0 0 8px rgba(176,142,90,.45);}
+.user-badge--critic{color:var(--text-dim);}
