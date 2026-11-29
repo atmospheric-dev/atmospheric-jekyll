@@ -48,7 +48,7 @@ permalink: /u.html
     </div>
 
     <div class="u-coins" id="u-coins" hidden>
-      <span class="u-coins-icon">🪙</span>
+      <span class="u-coins-icon"><span class="coin"></span></span>
       <span class="u-coins-bal" id="u-coins-bal">0</span>
       <span class="u-coins-sep">·</span>
       <span class="u-coins-streak" id="u-coins-streak"></span>
@@ -117,7 +117,7 @@ permalink: /u.html
     <div class="shop-head">
       <span class="shop-title">Магазин</span>
       <button type="button" class="shop-reset" id="shop-reset">Снять всё</button>
-      <span class="shop-bal"><span id="shop-bal">0</span> 🪙</span>
+      <span class="shop-bal"><span id="shop-bal">0</span><span class="coin"></span></span>
       <button type="button" class="shop-x" id="shop-x" aria-label="Закрыть">×</button>
     </div>
 
@@ -175,6 +175,14 @@ permalink: /u.html
   var name   = params.get('name');
 
   var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  /* ================= МОНЕТКА ================= */
+
+  function coinEl(){
+    var s = document.createElement('span');
+    s.className = 'coin';
+    return s;
+  }
 
   /* ================= ФОРМА ПОД РАМКУ ================= */
 
@@ -1035,7 +1043,14 @@ permalink: /u.html
 
       var price = document.createElement('div');
       price.className = 'shop-item-price';
-      price.textContent = owned ? 'куплено' : it.price + ' 🪙';
+
+      if(owned){
+        price.textContent = 'куплено';
+      } else {
+        price.textContent = it.price + ' ';
+        price.appendChild(coinEl());
+      }
+
       card.appendChild(price);
 
       var btn = document.createElement('button');
