@@ -177,6 +177,7 @@ layout: default
     }
 
     var loaded = false;
+
     function loadReviews() {
       if (loaded) return;
       loaded = true;
@@ -231,6 +232,64 @@ layout: default
 
           card.appendChild(head);
           card.appendChild(body);
+
+          /* ---------- голоса ---------- */
+          var votesBox = document.createElement('div');
+          votesBox.className = 'review-votes';
+
+          var likeBtn = document.createElement('button');
+          likeBtn.type = 'button';
+          likeBtn.className = 'review-vote';
+          likeBtn.textContent = '↑ ' + (r.likes || 0);
+          if (r.my_vote === 1) likeBtn.classList.add('is-on');
+
+          var dislikeBtn = document.createElement('button');
+          dislikeBtn.type = 'button';
+          dislikeBtn.className = 'review-vote review-vote--down';
+          dislikeBtn.textContent = '↓ ' + (r.dislikes || 0);
+          if (r.my_vote === -1) dislikeBtn.classList.add('is-on');
+
+          function bindVote(btn, val) {
+            btn.addEventListener('click', function () {
+              sb.auth.getSession().then(function (s) {
+                if (!s.data.session) {
+                  alert('Войдите в профиль, чтобы голосовать.');
+                  return;
+                }
+                return fetch(SB_URL + '/rest/v1/rpc/vote_review', {
+                  method: 'POST',
+                  headers: {
+                    'Content-Type': 'application/json',
+                    'apikey': SB_KEY,
+                    'Authorization': 'Bearer ' + s.data.session.access_token
+                  },
+                  body: JSON.stringify({ p_id: r.id, p_value: val })
+                }).then(function (res) { return res.json(); });
+              }).then(function (out) {
+                if (!out) return;
+                if (!out.ok) {
+                  var map = {
+                    own_review: 'За свою рецензию голосовать нельзя.',
+                    auth: 'Войдите в профиль.',
+                    not_found: 'Рецензия больше не доступна.',
+                    bad_value: 'Ошибка голоса.'
+                  };
+                  alert(map[out.error] || 'Не получилось.');
+                  return;
+                }
+                loaded = false;
+                loadReviews();
+              });
+            });
+          }
+
+          bindVote(likeBtn, 1);
+          bindVote(dislikeBtn, -1);
+
+          votesBox.appendChild(likeBtn);
+          votesBox.appendChild(dislikeBtn);
+          card.appendChild(votesBox);
+
           list.appendChild(card);
         });
       });
