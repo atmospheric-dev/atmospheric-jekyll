@@ -6681,3 +6681,18 @@ body.modal-open{
   color:var(--text-dim);
   margin-right:7px;
 }
+/* ====== ПЛАШКА МОНЕТКИ: ВЫШЕ ВСЕГО В ГЕРОЕ ====== */
+.u-coins,
+.u-coin-tip-host{
+  position:relative;
+  z-index:50;
+}
+
+.coin-tip{
+  z-index:1000;
+}
+
+/* герой и его внутренние слои не должны отсекать плашку */
+.u-hero{
+  overflow:visible;
+}
