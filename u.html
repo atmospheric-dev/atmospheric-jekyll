@@ -48,7 +48,19 @@ permalink: /u.html
     </div>
 
     <div class="u-coins" id="u-coins" hidden>
-      <span class="u-coins-icon"><span class="coin"></span></span>
+      <span class="u-coins-icon u-coin-tip-host" tabindex="0" aria-describedby="coin-tip">
+        <span class="coin"></span>
+        <span class="coin-tip" id="coin-tip" role="tooltip">
+          <b>Гоблинскойны</b>
+          Внутренняя валюта сообщества.
+          <ul>
+            <li>Рецензия на альбом — 3 монеты, один раз за альбом</li>
+            <li>Комментарий — 1 монета</li>
+            <li>Ежедневный вход — серия дней и растущая награда</li>
+            <li>Траты — рамки, ники, титулы и выпуски в магазине</li>
+          </ul>
+        </span>
+      </span>
       <span class="u-coins-bal" id="u-coins-bal">0</span>
       <span class="u-coins-sep">·</span>
       <span class="u-coins-streak" id="u-coins-streak"></span>
@@ -117,7 +129,7 @@ permalink: /u.html
     <div class="shop-head">
       <span class="shop-title">Магазин</span>
       <button type="button" class="shop-reset" id="shop-reset">Снять всё</button>
-      <span class="shop-bal"><span id="shop-bal">0</span><span class="coin"></span></span>
+      <span class="shop-bal"><span class="shop-coin-label">гоблинскойны</span><span id="shop-bal">0</span><span class="coin"></span></span>
       <button type="button" class="shop-x" id="shop-x" aria-label="Закрыть">×</button>
     </div>
 
@@ -221,7 +233,7 @@ permalink: /u.html
 
     if(item) el.classList.add('n-' + nickKey(item));
   }
-
+  
   /* ================= ПРОСМОТР ФОТО ================= */
 
   var viewer = {
@@ -598,7 +610,7 @@ permalink: /u.html
       })
       .catch(function(){ showCollectionEmpty(wrap); });
   }
-
+  
   function showCollectionEmpty(wrap, msg){
     wrap.innerHTML = '';
     var p = document.createElement('p');
@@ -1140,7 +1152,7 @@ permalink: /u.html
       paintShop();
     }).catch(function(){ shopMsg('Не удалось надеть.', true); });
   }
-
+  
   /* снять всё оформление разом — или только один вид */
   var RESET_FIELD = { frame: 'frame', name: 'name_style', title: 'title' };
 
