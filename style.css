@@ -2232,6 +2232,27 @@ footer a:hover{color:var(--accent);opacity:1;}
 /* поле ввода не должно заезжать под кнопку */
 .comment-textarea{padding-bottom:44px;}
 
+/* ====== ТИТУЛ В КОММЕНТАРИЯХ ====== */
+.comment-title{
+  display:inline-block;
+  margin-left:10px;
+  font-family:Georgia,serif;
+  font-style:italic;
+  font-size:.76rem;
+  letter-spacing:.02em;
+  color:var(--accent);
+  opacity:.85;
+  vertical-align:baseline;
+}
+
+@media (max-width:560px){
+  .comment-title{
+    display:block;
+    margin:2px 0 0;
+    font-size:.72rem;
+  }
+}
+
 @media (max-width:720px){
   .comment-emoji-panel{width:206px;}
   .comment-emoji{width:30px;height:30px;font-size:17px;}
