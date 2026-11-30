@@ -6511,3 +6511,41 @@ body.modal-open{
 }
 
 .front-main .shop-card .shop-body{padding:10px;}
+/* ====== МЕРЧ: ТЕКСТ ПОЛНОСТЬЮ ПОМЕЩАЕТСЯ, ПЕРЕНОС ====== */
+.front-main .shop-card{
+  overflow:hidden;
+  min-width:0;
+  max-width:100%;
+  align-items:stretch;
+}
+
+.front-main .shop-card .shop-body{
+  overflow:hidden;
+  min-width:0;
+  max-width:100%;
+  width:100%;
+  padding:10px 8px;
+}
+
+.front-main .shop-card .shop-title,
+.front-main .shop-card .shop-note{
+  display:block;
+  width:100%;
+  max-width:100%;
+  height:auto;
+  overflow:visible;
+  white-space:normal;
+  word-wrap:break-word;
+  overflow-wrap:break-word;
+  hyphens:auto;
+  text-overflow:clip;
+  font-size:.6rem;
+  line-height:1.35;
+  letter-spacing:.04em;
+}
+
+.front-main .shop-card .shop-note{
+  font-size:.46rem;
+  letter-spacing:.08em;
+  margin-top:4px;
+}
