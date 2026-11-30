@@ -102,6 +102,10 @@ permalink: /zines.html
   var curIndex  = 0;
   var signCache = {};
 
+  var owned = {};   /* id товара -> true */
+  var items = {};   /* номер выпуска (number) -> товар */
+  var myBal = 0;
+
   /* ================= ДОСТУП ================= */
 
   function signedPath(path){
@@ -135,6 +139,31 @@ permalink: /zines.html
       return;
     }
     zines = res.data || [];
+
+    /* товары журнала */
+    var ri = await sb.from('coin_items')
+      .select('id,kind,name,price,issue,enabled')
+      .eq('kind', 'zine');
+
+    if(!ri.error){
+      items = {};
+      (ri.data || []).forEach(function(it){
+        items[Number(it.issue)] = it;
+      });
+    }
+
+    /* покупки и баланс */
+    if(me){
+      var rp = await sb.from('purchases').select('item').eq('user_id', me.id);
+      if(!rp.error){
+        owned = {};
+        (rp.data || []).forEach(function(r){ owned[r.item] = true; });
+      }
+
+      var rw = await sb.from('wallets').select('balance').eq('user_id', me.id).maybeSingle();
+      if(!rw.error && rw.data) myBal = Number(rw.data.balance || 0);
+    }
+
     renderGrid();
   }
 
@@ -150,13 +179,17 @@ permalink: /zines.html
     hide(empty);
 
     zines.forEach(function(z){
-      var card = document.createElement('button');
-      card.type = 'button';
-      card.className = 'zine-card';
+      var it  = items[Number(z.number)] || null;
+      var has = it ? !!owned[it.id] : true;
+
+      var card = document.createElement('div');
+      card.className = 'zine-card' + (has ? '' : ' is-locked');
       card.dataset.id = z.id;
 
-      var coverBox = document.createElement('div');
-      coverBox.className = 'zine-cover';
+      /* ---- обложка ---- */
+      var coverBox = document.createElement('button');
+      coverBox.type = 'button';
+      coverBox.className = 'zine-cover' + (has ? '' : ' is-locked');
 
       var img = document.createElement('img');
       img.alt = 'Обложка выпуска ' + z.number;
@@ -168,8 +201,21 @@ permalink: /zines.html
       badge.textContent = '№' + z.number;
       coverBox.appendChild(badge);
 
+      if(!has){
+        var lock = document.createElement('span');
+        lock.className = 'zine-cover-lock';
+        lock.textContent = '🔒';
+        coverBox.appendChild(lock);
+      }
+
+      coverBox.addEventListener('click', function(){
+        if(has) openViewer(z);
+        else flashLocked(card);
+      });
+
       card.appendChild(coverBox);
 
+      /* ---- описание ---- */
       var info = document.createElement('div');
       info.className = 'zine-info';
 
@@ -198,9 +244,45 @@ permalink: /zines.html
         info.appendChild(m);
       }
 
-      card.appendChild(info);
+      /* ---- цена и покупка ---- */
+      if(it){
+        var row = document.createElement('div');
+        row.className = 'zine-buy';
 
-      card.addEventListener('click', function(){ openViewer(z); });
+        if(has){
+          row.classList.add('is-owned');
+          var ok = document.createElement('span');
+          ok.className = 'zine-buy-owned';
+          ok.textContent = 'куплено — открыть';
+          row.appendChild(ok);
+          row.addEventListener('click', function(){ openViewer(z); });
+        } else {
+          var price = document.createElement('span');
+          price.className = 'zine-buy-price';
+          price.textContent = it.price;
+          row.appendChild(price);
+
+          var coin = document.createElement('span');
+          coin.className = 'coin';
+          row.appendChild(coin);
+
+          var buy = document.createElement('button');
+          buy.type = 'button';
+          buy.className = 'zine-buy-btn';
+          buy.textContent = (myBal >= it.price) ? 'Купить' : 'Не хватает';
+          buy.disabled = (myBal < it.price);
+
+          buy.addEventListener('click', function(e){
+            e.stopPropagation();
+            buyZine(it, buy);
+          });
+          row.appendChild(buy);
+        }
+
+        info.appendChild(row);
+      }
+
+      card.appendChild(info);
       grid.appendChild(card);
 
       if(z.cover_url){
@@ -209,6 +291,32 @@ permalink: /zines.html
         });
       }
     });
+  }
+
+  async function buyZine(it, btn){
+    if(!me) return;
+    btn.disabled = true;
+    btn.textContent = 'Покупаем…';
+
+    var res = await sb.rpc('buy_item', { p_item: it.id });
+    var d = res && res.data;
+
+    if(res.error || !d || !d.ok){
+      btn.textContent = (!d || d.error === 'money') ? 'Не хватает' : 'Ошибка';
+      setTimeout(function(){ btn.disabled = false; }, 1200);
+      return;
+    }
+
+    owned[it.id] = true;
+    myBal = Number(d.balance || 0);
+    loadZines();
+  }
+
+  function flashLocked(card){
+    card.classList.remove('is-shake');
+    void card.offsetWidth;
+    card.classList.add('is-shake');
+    setTimeout(function(){ card.classList.remove('is-shake'); }, 500);
   }
 
   /* ================= ЛИСТАЛКА ================= */
@@ -372,7 +480,7 @@ permalink: /zines.html
       text.textContent = c.body;
       body.appendChild(text);
 
-      if(c.user_id === me.id){
+      if(me && c.user_id === me.id){
         var del = document.createElement('button');
         del.type = 'button';
         del.className = 'zine-cmt-del';
