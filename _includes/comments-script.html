@@ -11,24 +11,55 @@
   var isMod = false;
   var myNameStyle = null;
   var myTitle = null;
+  var myAvatar = null;
+  var myFrame = null;
   var myBadges = null;
 
   var REACTIONS = ['🖤','💀','🔥','💩','🤡','👎'];
   var myReactions = {};
 
+  /* ---------- гоблины-аватары (как в u.html) ---------- */
+  var GOBLIN_FILES = ['archer-f','archer-m','druid-f','druid-m','bard-f','bard-m',
+                      'mage-f','mage-m','knight-f','knight-m','necro-f','necro-m'];
+
+  function avatarSrc(n) {
+    var i = parseInt(n, 10);
+    if (!i || i < 0) i = 0;
+    return BASE + '/images/goblins/' + (GOBLIN_FILES[i] || GOBLIN_FILES[0]) + '.jpg';
+  }
+
+  /* ---------- рамки: квадратные и удалённые — как в u.html ---------- */
+  var SQUARE = ['dym','puls','prizrak'];
+
+  var DEAD_FRAMES = ['pepel','virazh','krov','prizma','nabrosok','krimson',
+                     'lyuminestsentny','neft'];
+
+  function frameKey(item) {
+    return String(item || '').replace('frame_', '');
+  }
+
+  function frameShape(item) {
+    return SQUARE.indexOf(frameKey(item)) !== -1 ? 'square' : 'round';
+  }
+
+  function frameOk(f) {
+    if (!f) return false;
+    return DEAD_FRAMES.indexOf(frameKey(f)) === -1;
+  }
+
   /* ---------- названия титулов ---------- */
   var TITLES = {
-    title_slushatel:   'Слушатель',
-    title_khranitel:   'Хранитель архива',
-    title_nochnoy:     'Ночной житель',
-    title_tishiny:     'Собиратель тишины',
-    title_podzemelya:  'Голос подземелья'
+    title_slushatel:  'Слушатель',
+    title_hranitel:   'Хранитель архива',
+    title_nochnoj:    'Ночной житель',
+    title_tishina:    'Собиратель тишины',
+    title_podzemelye: 'Голос подземелья'
   };
 
   function titleLabel(t) {
     if (!t) return '';
     var s = String(t);
-    if (s.indexOf('title_') !== 0) return s;   /* уже человеческое название */
+    if (s.indexOf('title_') !== 0) return s;
     return TITLES[s] || s;
   }
 
@@ -69,19 +100,40 @@
     return d.innerHTML;
   }
 
-  /* name_brass → ' n-brass' */
   function nickClass(style) {
     if (!style) return '';
     return ' n-' + String(style).replace('name_', '');
   }
 
-  /* значки рядом с ником */
   function badgeHtml(b) {
     if (!b) return '';
     var out = '';
     if (b.mod)    out += '<span class="user-badge user-badge--mod" title="Модератор" aria-label="Модератор">★</span>';
     if (b.critic) out += '<span class="user-badge user-badge--critic" title="Рецензатор" aria-label="Рецензатор">✎</span>';
     return out;
+  }
+
+  /* ---------- аватар с рамкой в комментариях ---------- */
+  function avatarHtml(st, userId, nick) {
+    if (!userId) return '';
+    var av = st ? st.avatar : null;
+    var fr = (st && frameOk(st.frame)) ? st.frame : null;
+    if (!av && !fr) return '';
+
+    var shape = fr ? frameShape(fr) : 'round';
+    var src   = avatarSrc(av);
+    var initial = (nick || '?').trim().charAt(0).toUpperCase();
+
+    var img = src
+      ? '<img class="c-avatar u-avatar" src="' + esc(src) + '" alt="" loading="lazy"'
+        + ' onerror="this.style.visibility=\'hidden\'">'
+      : '<span class="c-avatar c-avatar-empty">' + esc(initial) + '</span>';
+
+    var frame = fr
+      ? '<span class="c-frame av-frame f-' + frameKey(fr) + '"></span>'
+      : '';
+
+    return '<span class="c-av-wrap av-' + shape + '">' + img + frame + '</span>';
   }
 
   document.addEventListener('DOMContentLoaded', async function () {
@@ -157,12 +209,14 @@
 
       try {
         var prof = await sb.from('profiles')
-          .select('username,name_style,title')
+          .select('username,name_style,title,avatar,frame')
           .eq('id', currentUser.id)
           .maybeSingle();
         if (prof && prof.data && prof.data.username) nick = prof.data.username;
         if (prof && prof.data && prof.data.name_style) myNameStyle = prof.data.name_style;
         if (prof && prof.data && prof.data.title) myTitle = prof.data.title;
+        if (prof && prof.data && prof.data.avatar) myAvatar = prof.data.avatar;
+        if (prof && prof.data && prof.data.frame)  myFrame  = prof.data.frame;
       } catch (e) { /* остаёмся на e-mail */ }
 
       nameEl.value = nick;
@@ -201,15 +255,17 @@
       } catch (e) { console.warn(e); }
     }
 
-    /* ---------- оформление ников и титулы авторов ---------- */
+    /* ---------- оформление ников, титулы, аватары ---------- */
     async function loadStyles(rows) {
       var map = {};
       if (!rows.length) return map;
 
-      if (currentUser && (myNameStyle || myTitle)) {
+      if (currentUser && (myNameStyle || myTitle || myAvatar || myFrame)) {
         map[currentUser.id] = {};
         if (myNameStyle) map[currentUser.id].name_style = myNameStyle;
         if (myTitle)     map[currentUser.id].title      = myTitle;
+        if (myAvatar)    map[currentUser.id].avatar     = myAvatar;
+        if (myFrame)     map[currentUser.id].frame      = myFrame;
       }
 
       var ids = [];
@@ -221,7 +277,7 @@
       if (!ids.length) return map;
 
       try {
-        var url = SUPABASE_URL + '/rest/v1/profiles?select=id,name_style,title&id=in.(' + ids.join(',') + ')';
+        var url = SUPABASE_URL + '/rest/v1/profiles?select=id,name_style,title,avatar,frame&id=in.(' + ids.join(',') + ')';
         var res = await fetch(url, {
           headers: {
             'apikey': SUPABASE_KEY,
@@ -237,7 +293,9 @@
           var rec = {};
           if (p.name_style) rec.name_style = p.name_style;
           if (p.title)      rec.title      = p.title;
-          if (rec.name_style || rec.title) map[p.id] = rec;
+          if (p.avatar)     rec.avatar     = p.avatar;
+          if (p.frame)      rec.frame      = p.frame;
+          if (rec.name_style || rec.title || rec.avatar || rec.frame) map[p.id] = rec;
         });
       } catch (e) { console.warn('styles', e); }
       return map;
@@ -263,7 +321,6 @@
 
       var H = { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY };
 
-      /* модераторы */
       try {
         var r1 = await fetch(SUPABASE_URL + '/rest/v1/profiles?select=id,role&id=in.(' + ids.join(',') + ')', { headers: H });
         if (r1.ok) {
@@ -277,7 +334,6 @@
         } else console.warn('badges profiles:', r1.status);
       } catch (e) { console.warn('badges profiles', e); }
 
-      /* рецензаторы: есть хотя бы одна опубликованная рецензия */
       try {
         var r2 = await fetch(SUPABASE_URL + '/rest/v1/user_reviews?select=user_id'
           + '&user_id=in.(' + ids.join(',') + ')'
@@ -388,13 +444,15 @@
           : '';
 
         var marks = c.user_id ? badgeHtml(badges[c.user_id]) : '';
+        var avHtml = avatarHtml(st, c.user_id, c.name);
 
         var nameHtml = c.user_id
           ? '<a class="comment-author comment-author-link' + nc + '" href="' + BASE + '/u.html?id='
             + encodeURIComponent(c.user_id) + '">' + esc(c.name) + '</a>'
           : '<span class="comment-author">' + esc(c.name) + '</span>';
 
-        var author = '<span class="comment-author-wrap">' + nameHtml + marks + titleHtml + '</span>';
+        var author = avHtml
+          + '<span class="comment-author-wrap">' + nameHtml + marks + titleHtml + '</span>';
 
         var isDeleted = !!c.deleted_at;
         var canDelete = !isDeleted && currentUser && (c.user_id === currentUser.id || isMod);
@@ -457,7 +515,6 @@
                 body: JSON.stringify({ is_read: true })
               });
               if (!r.ok) console.warn('notif patch', r.status, await r.text());
-              else console.log('notification read for comment', cid);
             } catch (err) { console.warn(err); }
           })();
         }
@@ -477,7 +534,7 @@
 
     load();
 
-    /* ---------- удаление комментария (автор / модератор) ---------- */
+    /* ---------- удаление комментария ---------- */
     list.addEventListener('click', async function (e) {
       var delBtn = e.target.closest('.comment-del');
       if (!delBtn) return;
@@ -653,8 +710,7 @@
           note.textContent = 'Отправлено. Комментарий появится после проверки.';
         }
 
-        /* начисление монет */
-        if (r.coins) showCoinToast(r.coins, '+' + r.coins + ' за комментарий');
+        if (r.coins && window.showCoinToast) showCoinToast(r.coins, '+' + r.coins + ' за комментарий');
       } catch (err) {
         console.warn(err);
         note.textContent = 'Ошибка отправки.';
