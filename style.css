@@ -6549,6 +6549,35 @@ body.modal-open{
   letter-spacing:.08em;
   margin-top:4px;
 }
+/* ====== МЕРЧ: ПЕРЕНОС ТЕКСТА, БЕЗ ОБРЕЗКИ ====== */
+.front-main .shop-card .shop-body{
+  display:block;
+  width:100%;
+  padding:10px 6px 12px;
+}
+
+.front-main .shop-card .shop-title{
+  display:block;
+  font-size:.58rem;
+  line-height:1.3;
+  letter-spacing:0;
+  white-space:normal;
+  overflow:visible;
+  text-overflow:clip;
+  word-break:normal;
+  overflow-wrap:break-word;
+  hyphens:auto;
+  /* разрешаем перенос по дефису и между словами */
+  -webkit-hyphens:auto;
+}
+
+.front-main .shop-card .shop-note{
+  display:block;
+  font-size:.44rem;
+  line-height:1.3;
+  white-space:normal;
+  overflow:visible;
+}
 .front-main .shop-card .shop-title{
   overflow-wrap:anywhere;
   word-break:break-word;
