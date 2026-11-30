@@ -10,6 +10,7 @@
   var currentUser = null;
   var isMod = false;
   var myNameStyle = null;
+  var myTitle = null;
   var myBadges = null;
 
   var REACTIONS = ['🖤','💀','🔥','💩','🤡','👎'];
@@ -67,7 +68,7 @@
     return out;
   }
 
-    document.addEventListener('DOMContentLoaded', async function () {
+  document.addEventListener('DOMContentLoaded', async function () {
     await initUser();
 
     var section = document.querySelector('.comments');
@@ -140,20 +141,23 @@
 
       try {
         var prof = await sb.from('profiles')
-          .select('username,name_style')
+          .select('username,name_style,title')
           .eq('id', currentUser.id)
           .maybeSingle();
         if (prof && prof.data && prof.data.username) nick = prof.data.username;
         if (prof && prof.data && prof.data.name_style) myNameStyle = prof.data.name_style;
+        if (prof && prof.data && prof.data.title) myTitle = prof.data.title;
       } catch (e) { /* остаёмся на e-mail */ }
 
       nameEl.value = nick;
       nameEl.removeAttribute('required');
 
       if (row) {
+        var titleHtml0 = myTitle ? '<span class="comment-title">' + esc(myTitle) + '</span>' : '';
         row.innerHTML = '<span class="comment-as">Вы пишете как <a class="comment-author'
           + nickClass(myNameStyle) + '" href="' + BASE + '/u.html?id='
-          + encodeURIComponent(currentUser.id) + '">' + esc(nick) + '</a></span>';
+          + encodeURIComponent(currentUser.id) + '">' + esc(nick) + '</a>'
+          + titleHtml0 + '</span>';
       }
     }
 
@@ -179,12 +183,16 @@
       } catch (e) { console.warn(e); }
     }
 
-    /* ---------- оформление ников авторов ---------- */
+    /* ---------- оформление ников и титулы авторов ---------- */
     async function loadStyles(rows) {
       var map = {};
       if (!rows.length) return map;
 
-      if (currentUser && myNameStyle) map[currentUser.id] = myNameStyle;
+      if (currentUser && (myNameStyle || myTitle)) {
+        map[currentUser.id] = {};
+        if (myNameStyle) map[currentUser.id].name_style = myNameStyle;
+        if (myTitle)     map[currentUser.id].title      = myTitle;
+      }
 
       var ids = [];
       rows.forEach(function (r) {
@@ -195,7 +203,7 @@
       if (!ids.length) return map;
 
       try {
-        var url = SUPABASE_URL + '/rest/v1/profiles?select=id,name_style&id=in.(' + ids.join(',') + ')';
+        var url = SUPABASE_URL + '/rest/v1/profiles?select=id,name_style,title&id=in.(' + ids.join(',') + ')';
         var res = await fetch(url, {
           headers: {
             'apikey': SUPABASE_KEY,
@@ -208,7 +216,10 @@
         }
         var data = await res.json();
         data.forEach(function (p) {
-          if (p.name_style) map[p.id] = p.name_style;
+          var rec = {};
+          if (p.name_style) rec.name_style = p.name_style;
+          if (p.title)      rec.title      = p.title;
+          if (rec.name_style || rec.title) map[p.id] = rec;
         });
       } catch (e) { console.warn('styles', e); }
       return map;
@@ -350,7 +361,13 @@
       });
 
       function node(c, depth) {
-        var nc = c.user_id ? nickClass(styles[c.user_id]) : '';
+        var st = c.user_id ? (styles[c.user_id] || {}) : {};
+        var nc = (typeof st === 'string') ? nickClass(st) : nickClass(st.name_style);
+        var titleTxt = (typeof st === 'object' && st.title) ? st.title : '';
+        var titleHtml = titleTxt
+          ? '<span class="comment-title">' + esc(titleTxt) + '</span>'
+          : '';
+
         var marks = c.user_id ? badgeHtml(badges[c.user_id]) : '';
 
         var nameHtml = c.user_id
@@ -358,9 +375,7 @@
             + encodeURIComponent(c.user_id) + '">' + esc(c.name) + '</a>'
           : '<span class="comment-author">' + esc(c.name) + '</span>';
 
-        var author = marks
-          ? '<span class="comment-author-wrap">' + nameHtml + marks + '</span>'
-          : nameHtml;
+        var author = '<span class="comment-author-wrap">' + nameHtml + marks + titleHtml + '</span>';
 
         var isDeleted = !!c.deleted_at;
         var canDelete = !isDeleted && currentUser && (c.user_id === currentUser.id || isMod);
