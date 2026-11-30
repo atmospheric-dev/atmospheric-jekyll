@@ -6416,3 +6416,72 @@ body.modal-open{
 @media (max-width:760px){
   .front-main .shop-list{grid-template-columns:1fr;}
 }
+/* ====== ГЛАВНАЯ: ВЫРАВНИВАНИЕ КОЛОНОК ====== */
+
+/* правая колонка: концерты тянутся до низа рецензий, радио — сразу под ними */
+.front-grid{align-items:stretch;}
+
+.side-right{
+  display:flex;
+  flex-direction:column;
+  height:100%;
+}
+
+.side-right .side-block-pubs{flex:0 0 auto;}
+
+.side-right .concert-block{
+  flex:1 1 auto;
+  display:flex;
+  flex-direction:column;
+}
+
+.side-right .concerts-list{
+  flex:1 1 auto;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+
+.side-right .concert-card{flex:0 0 auto;}
+
+.side-right .radio-box{
+  flex:0 0 auto;
+  margin-top:26px;
+}
+
+/* плашки «место для концерта» — приглушённые, как реклама */
+.concert-card.concert-ad{
+  border:1px dashed var(--line);
+  opacity:.75;
+}
+.concert-card.concert-ad:hover{opacity:1;border-color:var(--accent);}
+.concert-card.concert-ad .concert-inner{background:none;}
+.concert-card.concert-ad .concert-title{
+  color:var(--text-dim);
+  font-style:italic;
+}
+
+/* ====== МЕРЧ: 5 В РЯД ====== */
+.front-main .shop-list{
+  grid-template-columns:repeat(5, minmax(0,1fr));
+  gap:14px;
+}
+
+/* мерч выровнен по высоте с радио */
+.front-main .shop-block{
+  margin-top:auto;
+  padding-top:44px;
+}
+
+.front-main .shop-card .shop-title{font-size:.7rem;}
+.front-main .shop-card .shop-note{font-size:.52rem;}
+
+@media (max-width:1020px){
+  .side-right{height:auto;}
+  .front-main .shop-list{grid-template-columns:repeat(3, minmax(0,1fr));}
+  .front-main .shop-block{margin-top:44px;}
+}
+
+@media (max-width:760px){
+  .front-main .shop-list{grid-template-columns:repeat(2, minmax(0,1fr));}
+}
