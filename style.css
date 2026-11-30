@@ -6582,3 +6582,102 @@ body.modal-open{
   overflow-wrap:anywhere;
   word-break:break-word;
 }
+/* ====== ПОДСКАЗКА У МОНЕТКИ ====== */
+.u-coin-tip-host{
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  cursor:help;
+  outline:none;
+}
+
+.coin-tip{
+  position:absolute;
+  left:-14px;
+  bottom:calc(100% + 12px);
+  z-index:80;
+  width:320px;
+  max-width:calc(100vw - 48px);
+  padding:14px 16px;
+  background:var(--bg-card);
+  border:1px solid rgba(176,142,90,.45);
+  color:var(--text);
+  font-family:Georgia,'Times New Roman',serif;
+  font-size:.82rem;
+  font-weight:400;
+  line-height:1.5;
+  letter-spacing:0;
+  text-transform:none;
+  text-align:left;
+  opacity:0;
+  visibility:hidden;
+  transform:translateY(4px);
+  transition:opacity .18s, transform .18s, visibility .18s;
+  pointer-events:none;
+  box-shadow:0 12px 34px rgba(0,0,0,.6);
+}
+
+.coin-tip::after{
+  content:'';
+  position:absolute;
+  left:20px;
+  bottom:-5px;
+  width:8px;
+  height:8px;
+  background:var(--bg-card);
+  border-right:1px solid rgba(176,142,90,.45);
+  border-bottom:1px solid rgba(176,142,90,.45);
+  transform:rotate(45deg);
+}
+
+.u-coin-tip-host:hover .coin-tip,
+.u-coin-tip-host:focus .coin-tip,
+.u-coin-tip-host:focus-within .coin-tip{
+  opacity:1;
+  visibility:visible;
+  transform:translateY(0);
+}
+
+.coin-tip b{
+  display:block;
+  margin-bottom:7px;
+  color:var(--accent);
+  font-family:'Courier New',monospace;
+  font-size:.6rem;
+  font-weight:400;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+}
+
+.coin-tip ul{
+  margin:0;
+  padding:0;
+  list-style:none;
+}
+
+.coin-tip li{
+  position:relative;
+  margin:0 0 5px;
+  padding-left:12px;
+  font-size:.78rem;
+  color:var(--text-dim);
+}
+
+.coin-tip li:last-child{margin-bottom:0;}
+
+.coin-tip li::before{
+  content:'·';
+  position:absolute;
+  left:0;
+  color:var(--accent);
+}
+
+/* ====== МАГАЗИН: ПОДПИСЬ ПЕРЕД БАЛАНСОМ ====== */
+.shop-coin-label{
+  font-family:'Courier New',monospace;
+  font-size:.58rem;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--text-dim);
+  margin-right:7px;
+}
