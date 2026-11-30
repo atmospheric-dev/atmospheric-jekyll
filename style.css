@@ -6549,3 +6549,7 @@ body.modal-open{
   letter-spacing:.08em;
   margin-top:4px;
 }
+.front-main .shop-card .shop-title{
+  overflow-wrap:anywhere;
+  word-break:break-word;
+}
