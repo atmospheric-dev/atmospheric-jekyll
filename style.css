@@ -6765,3 +6765,95 @@ body.modal-open{
   background-position:center;
   background-size:100% 100%;
 }
+/* ====== ЖУРНАЛ: ЗАМОК, ЦЕНА, КУПИТЬ ====== */
+.zine-cover{
+  position:relative;
+  display:block;
+  width:100%;
+  padding:0;
+  border:0;
+  background:none;
+  cursor:pointer;
+}
+
+.zine-cover.is-locked{
+  cursor:not-allowed;
+}
+
+.zine-cover.is-locked img{
+  filter:grayscale(.7) brightness(.6);
+}
+
+.zine-cover-lock{
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:2rem;
+  color:#d9d4cc;
+  background:rgba(13,12,11,.45);
+  border-radius:4px;
+  pointer-events:none;
+}
+
+.zine-buy{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin-top:10px;
+}
+
+.zine-buy.is-owned{
+  cursor:pointer;
+}
+
+.zine-buy-price{
+  font-family:'Courier New',monospace;
+  font-size:.85rem;
+  letter-spacing:.06em;
+  color:var(--accent);
+}
+
+.zine-buy-btn{
+  margin-left:auto;
+  font-family:'Courier New',monospace;
+  font-size:.72rem;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  padding:7px 14px;
+  border:1px solid var(--accent);
+  background:transparent;
+  color:var(--accent);
+  cursor:pointer;
+  transition:background .2s, color .2s, opacity .2s;
+}
+
+.zine-buy-btn:hover:not(:disabled){
+  background:var(--accent);
+  color:var(--bg);
+}
+
+.zine-buy-btn:disabled{
+  opacity:.45;
+  cursor:not-allowed;
+}
+
+.zine-buy-owned{
+  margin-left:auto;
+  font-family:'Courier New',monospace;
+  font-size:.72rem;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  color:var(--accent);
+}
+
+.zine-card.is-shake{
+  animation:zineShake .45s;
+}
+
+@keyframes zineShake{
+  0%,100%{transform:translateX(0);}
+  25%{transform:translateX(-4px);}
+  75%{transform:translateX(4px);}
+}
