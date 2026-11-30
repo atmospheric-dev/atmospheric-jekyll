@@ -6857,3 +6857,13 @@ body.modal-open{
   25%{transform:translateX(-4px);}
   75%{transform:translateX(4px);}
 }
+/* ====== ЗАГОЛОВОК-ССЫЛКА ====== */
+.h2-link{
+  color:inherit;
+  text-decoration:none;
+  transition:color .2s;
+}
+
+.h2-link:hover{
+  color:var(--accent);
+}
