@@ -16,6 +16,22 @@
   var REACTIONS = ['🖤','💀','🔥','💩','🤡','👎'];
   var myReactions = {};
 
+  /* ---------- названия титулов ---------- */
+  var TITLES = {
+    title_slushatel:   'Слушатель',
+    title_khranitel:   'Хранитель архива',
+    title_nochnoy:     'Ночной житель',
+    title_tishiny:     'Собиратель тишины',
+    title_podzemelya:  'Голос подземелья'
+  };
+
+  function titleLabel(t) {
+    if (!t) return '';
+    var s = String(t);
+    if (s.indexOf('title_') !== 0) return s;   /* уже человеческое название */
+    return TITLES[s] || s;
+  }
+
   async function initUser() {
     var tries = 0;
     while (!window.supabase && tries < 40) {
@@ -153,7 +169,9 @@
       nameEl.removeAttribute('required');
 
       if (row) {
-        var titleHtml0 = myTitle ? '<span class="comment-title">' + esc(myTitle) + '</span>' : '';
+        var titleHtml0 = myTitle
+          ? '<span class="comment-title">' + esc(titleLabel(myTitle)) + '</span>'
+          : '';
         row.innerHTML = '<span class="comment-as">Вы пишете как <a class="comment-author'
           + nickClass(myNameStyle) + '" href="' + BASE + '/u.html?id='
           + encodeURIComponent(currentUser.id) + '">' + esc(nick) + '</a>'
@@ -362,8 +380,9 @@
 
       function node(c, depth) {
         var st = c.user_id ? (styles[c.user_id] || {}) : {};
-        var nc = (typeof st === 'string') ? nickClass(st) : nickClass(st.name_style);
-        var titleTxt = (typeof st === 'object' && st.title) ? st.title : '';
+        var isStr = (typeof st === 'string');
+        var nc = isStr ? nickClass(st) : nickClass(st.name_style);
+        var titleTxt = (!isStr && st.title) ? titleLabel(st.title) : '';
         var titleHtml = titleTxt
           ? '<span class="comment-title">' + esc(titleTxt) + '</span>'
           : '';
