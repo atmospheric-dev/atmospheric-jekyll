@@ -6582,9 +6582,10 @@ body.modal-open{
   overflow-wrap:anywhere;
   word-break:break-word;
 }
-/* ====== ПОДСКАЗКА У МОНЕТКИ ====== */
+/* ====== ГОБЛИНСКОЙНЫ: ПОДСКАЗКА И ПОДПИСЬ ====== */
 .u-coin-tip-host{
   position:relative;
+  z-index:50;
   display:inline-flex;
   align-items:center;
   cursor:help;
@@ -6595,10 +6596,10 @@ body.modal-open{
   position:absolute;
   left:-14px;
   bottom:calc(100% + 12px);
-  z-index:80;
-  width:320px;
-  max-width:calc(100vw - 48px);
-  padding:14px 16px;
+  z-index:1000;
+  width:420px;
+  max-width:min(560px, calc(100vw - 40px));
+  padding:16px 18px;
   background:var(--bg-card);
   border:1px solid rgba(176,142,90,.45);
   color:var(--text);
@@ -6631,8 +6632,7 @@ body.modal-open{
 }
 
 .u-coin-tip-host:hover .coin-tip,
-.u-coin-tip-host:focus .coin-tip,
-.u-coin-tip-host:focus-within .coin-tip{
+.u-coin-tip-host:focus .coin-tip{
   opacity:1;
   visibility:visible;
   transform:translateY(0);
@@ -6640,10 +6640,10 @@ body.modal-open{
 
 .coin-tip b{
   display:block;
-  margin-bottom:7px;
+  margin-bottom:9px;
   color:var(--accent);
   font-family:'Courier New',monospace;
-  font-size:.6rem;
+  font-size:.64rem;
   font-weight:400;
   letter-spacing:.16em;
   text-transform:uppercase;
@@ -6657,9 +6657,10 @@ body.modal-open{
 
 .coin-tip li{
   position:relative;
-  margin:0 0 5px;
+  margin:0 0 6px;
   padding-left:12px;
-  font-size:.78rem;
+  font-size:.82rem;
+  line-height:1.5;
   color:var(--text-dim);
 }
 
@@ -6672,7 +6673,18 @@ body.modal-open{
   color:var(--accent);
 }
 
-/* ====== МАГАЗИН: ПОДПИСЬ ПЕРЕД БАЛАНСОМ ====== */
+/* строка баланса в профиле — выше героя, чтобы плашку не резало */
+.u-coins{
+  position:relative;
+  z-index:50;
+}
+
+/* герой не должен отсекать плашку */
+.u-hero{
+  overflow:visible;
+}
+
+/* подпись перед балансом в магазине */
 .shop-coin-label{
   font-family:'Courier New',monospace;
   font-size:.58rem;
@@ -6680,19 +6692,4 @@ body.modal-open{
   text-transform:uppercase;
   color:var(--text-dim);
   margin-right:7px;
-}
-/* ====== ПЛАШКА МОНЕТКИ: ВЫШЕ ВСЕГО В ГЕРОЕ ====== */
-.u-coins,
-.u-coin-tip-host{
-  position:relative;
-  z-index:50;
-}
-
-.coin-tip{
-  z-index:1000;
-}
-
-/* герой и его внутренние слои не должны отсекать плашку */
-.u-hero{
-  overflow:visible;
 }
