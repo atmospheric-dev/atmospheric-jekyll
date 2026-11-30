@@ -37,94 +37,7 @@ layout: default
     <div class="wrap">
       <div class="front-grid">
 
-        <!-- ЛЕВО: МЕРЧ + РАДИО -->
-        <aside class="side-left">
-          <p class="section-heading">Мерч и диски</p>
-
-          <div class="shop-list">
-
-            <a class="shop-card" href="https://vk.ru/market/product/olshanoe-kraevedenie-cassette-pre-order-188962763-14352305" target="_blank" rel="noopener">
-              <span class="shop-img">
-                <img src="{{ site.baseurl }}/covers/shop/01.jpg" alt="Olshanoe — Краеведение, кассета" loading="lazy">
-              </span>
-              <span class="shop-body">
-                <span class="shop-title">Olshanoe — Краеведение</span>
-                <span class="shop-note">cassette · pre-order</span>
-              </span>
-            </a>
-
-            <a class="shop-card" href="https://vk.ru/market/product/mania-scream-fallen-188962763-13477135" target="_blank" rel="noopener">
-              <span class="shop-img">
-                <img src="{{ site.baseurl }}/covers/shop/02.jpg" alt="Mania Scream — Fallen, кассета" loading="lazy">
-              </span>
-              <span class="shop-body">
-                <span class="shop-title">Mania Scream — Fallen</span>
-                <span class="shop-note">cassette</span>
-              </span>
-            </a>
-
-            <a class="shop-card" href="https://vk.ru/market/product/atmospheric-drugs-6-188962763-13212145" target="_blank" rel="noopener">
-              <span class="shop-img">
-                <img src="{{ site.baseurl }}/covers/shop/03.jpg" alt="Atmospheric Zine #6" loading="lazy">
-              </span>
-              <span class="shop-body">
-                <span class="shop-title">Atmospheric Zine #6</span>
-                <span class="shop-note">печатный зин</span>
-              </span>
-            </a>
-
-            <a class="shop-card shop-ad" href="{{ site.baseurl }}/about.html" aria-label="Место для вашей рекламы">
-              <span class="shop-img shop-ad-img"></span>
-              <span class="shop-body">
-                <span class="shop-title">Место для вашей рекламы</span>
-                <span class="shop-note">напишите нам</span>
-              </span>
-            </a>
-
-            <a class="shop-card shop-ad" href="{{ site.baseurl }}/about.html" aria-label="Место для вашей рекламы">
-              <span class="shop-img shop-ad-img"></span>
-              <span class="shop-body">
-                <span class="shop-title">Место для вашей рекламы</span>
-                <span class="shop-note">напишите нам</span>
-              </span>
-            </a>
-
-            <a class="shop-card shop-ad" href="{{ site.baseurl }}/about.html" aria-label="Место для вашей рекламы">
-              <span class="shop-img shop-ad-img"></span>
-              <span class="shop-body">
-                <span class="shop-title">Место для вашей рекламы</span>
-                <span class="shop-note">напишите нам</span>
-              </span>
-            </a>
-
-          </div>
-
-          <div class="radio-box">
-            <p class="section-heading">Радио</p>
-
-            <div class="radio-card">
-              <span class="radio-art" id="radio-art"></span>
-
-              <div class="radio-info">
-                <span class="radio-title" id="radio-title">Сибирская Станция 2.0</span>
-                <span class="radio-artist" id="radio-artist">нажмите play</span>
-              </div>
-
-              <div class="radio-controls">
-                <button class="radio-play" id="radio-play" type="button" aria-label="Включить">
-                  <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>
-                </button>
-                <button class="radio-stop" id="radio-stop" type="button" aria-label="Стоп">
-                  <svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><rect x="6" y="6" width="12" height="12" fill="currentColor"/></svg>
-                </button>
-              </div>
-            </div>
-
-            <audio id="radio-audio" preload="none"></audio>
-          </div>
-        </aside>
-
-        <!-- ЦЕНТР: РЕЦЕНЗИИ -->
+        <!-- ОСНОВНАЯ КОЛОНКА: РЕЦЕНЗИИ + МЕРЧ -->
         <div class="front-main">
 
           <h2>Рецензии</h2>
@@ -150,9 +63,72 @@ layout: default
             <a class="back" href="{{ site.baseurl }}/releases.html">Все обзоры →</a>
           </p>
 
+          <!-- МЕРЧ И ДИСКИ — под рецензиями -->
+          <div class="shop-block">
+            <p class="section-heading">Мерч и диски</p>
+
+            <div class="shop-list">
+
+              <a class="shop-card" href="https://vk.ru/market/product/olshanoe-kraevedenie-cassette-pre-order-188962763-14352305" target="_blank" rel="noopener">
+                <span class="shop-img">
+                  <img src="{{ site.baseurl }}/covers/shop/01.jpg" alt="Olshanoe — Краеведение, кассета" loading="lazy">
+                </span>
+                <span class="shop-body">
+                  <span class="shop-title">Olshanoe — Краеведение</span>
+                  <span class="shop-note">cassette · pre-order</span>
+                </span>
+              </a>
+
+              <a class="shop-card" href="https://vk.ru/market/product/mania-scream-fallen-188962763-13477135" target="_blank" rel="noopener">
+                <span class="shop-img">
+                  <img src="{{ site.baseurl }}/covers/shop/02.jpg" alt="Mania Scream — Fallen, кассета" loading="lazy">
+                </span>
+                <span class="shop-body">
+                  <span class="shop-title">Mania Scream — Fallen</span>
+                  <span class="shop-note">cassette</span>
+                </span>
+              </a>
+
+              <a class="shop-card" href="https://vk.ru/market/product/atmospheric-drugs-6-188962763-13212145" target="_blank" rel="noopener">
+                <span class="shop-img">
+                  <img src="{{ site.baseurl }}/covers/shop/03.jpg" alt="Atmospheric Zine #6" loading="lazy">
+                </span>
+                <span class="shop-body">
+                  <span class="shop-title">Atmospheric Zine #6</span>
+                  <span class="shop-note">печатный зин</span>
+                </span>
+              </a>
+
+              <a class="shop-card shop-ad" href="{{ site.baseurl }}/about.html" aria-label="Место для вашей рекламы">
+                <span class="shop-img shop-ad-img"></span>
+                <span class="shop-body">
+                  <span class="shop-title">Место для вашей рекламы</span>
+                  <span class="shop-note">напишите нам</span>
+                </span>
+              </a>
+
+              <a class="shop-card shop-ad" href="{{ site.baseurl }}/about.html" aria-label="Место для вашей рекламы">
+                <span class="shop-img shop-ad-img"></span>
+                <span class="shop-body">
+                  <span class="shop-title">Место для вашей рекламы</span>
+                  <span class="shop-note">напишите нам</span>
+                </span>
+              </a>
+
+              <a class="shop-card shop-ad" href="{{ site.baseurl }}/about.html" aria-label="Место для вашей рекламы">
+                <span class="shop-img shop-ad-img"></span>
+                <span class="shop-body">
+                  <span class="shop-title">Место для вашей рекламы</span>
+                  <span class="shop-note">напишите нам</span>
+                </span>
+              </a>
+
+            </div>
+          </div>
+
         </div>
 
-        <!-- ПРАВО: ПОСЛЕДНИЕ ПУБЛИКАЦИИ + КОНЦЕРТЫ -->
+        <!-- ПРАВАЯ КОЛОНКА: ПУБЛИКАЦИИ + КОНЦЕРТЫ + РАДИО -->
         <aside class="side-right">
 
           <div class="side-block side-block-pubs">
@@ -192,6 +168,31 @@ layout: default
               </a>
 
             </div>
+          </div>
+
+          <!-- РАДИО — под концертами -->
+          <div class="radio-box">
+            <p class="section-heading">Радио</p>
+
+            <div class="radio-card">
+              <span class="radio-art" id="radio-art"></span>
+
+              <div class="radio-info">
+                <span class="radio-title" id="radio-title">Сибирская Станция 2.0</span>
+                <span class="radio-artist" id="radio-artist">нажмите play</span>
+              </div>
+
+              <div class="radio-controls">
+                <button class="radio-play" id="radio-play" type="button" aria-label="Включить">
+                  <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>
+                </button>
+                <button class="radio-stop" id="radio-stop" type="button" aria-label="Стоп">
+                  <svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><rect x="6" y="6" width="12" height="12" fill="currentColor"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <audio id="radio-audio" preload="none"></audio>
           </div>
 
         </aside>
