@@ -213,23 +213,13 @@ layout: default
     <div class="wrap">
       <h2><a class="h2-link" href="{{ site.baseurl }}/about.html">О нас</a></h2>
       <p style="max-width:680px">
-        Мы публикуем обзоры релизов, заметки с концертов, тематические подборки
+                 Мы публикуем обзоры релизов, заметки с концертов, тематические подборки
         и материалы о жанрах, до которых добираемся сами — со всеми сомнениями
         и без готовых списков. Отдельное направление — наш печатный журнал
         с неописуемым типографским запахом.
       </p>
 
-      <div class="genres" style="margin-top:32px">
-        {% assign names = "" | split: "" %}
-        {% for album in site.albums %}
-          {% for g in album.genre_links %}
-            {% unless names contains g.name %}
-              {% assign names = names | push: g.name %}
-              <a class="genre" href="{{ site.baseurl }}{{ g.url }}">{{ g.name }}</a>
-            {% endunless %}
-          {% endfor %}
-        {% endfor %}
-      </div>
+      <a class="about-btn" href="{{ site.baseurl }}/about.html">Открыть</a>
     </div>
   </section>
 
