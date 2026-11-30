@@ -6356,3 +6356,63 @@ body.modal-open{
   .shop-list{grid-template-columns:1fr;}
   .latest-releases{grid-template-columns:repeat(2, minmax(0, 1fr));}
 }
+/* ====== ГЛАВНАЯ: ДВЕ КОЛОНКИ ====== */
+.front-grid{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 320px;
+  gap:0 40px;
+  align-items:start;
+}
+
+.front-main,
+.side-right{
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+}
+
+.side-right{gap:34px;}
+.side-right .side-block-pubs{flex:0 0 auto;}
+.side-right .concert-block{margin-top:0;}
+.side-right .radio-box{flex:0 0 auto;margin-top:0;}
+
+/* ====== МЕРЧ ПОД РЕЦЕНЗИЯМИ: 3 В РЯД ====== */
+.front-main .shop-block{margin-top:44px;}
+
+.front-main .shop-list{
+  display:grid;
+  grid-template-columns:repeat(3, minmax(0,1fr));
+  gap:18px;
+}
+
+.front-main .shop-card{
+  display:flex;
+  flex-direction:column;
+  height:100%;
+}
+
+.front-main .shop-card .shop-img{
+  width:100%;
+  border-right:0;
+  border-bottom:1px solid var(--line);
+}
+
+.front-main .shop-card .shop-img img{
+  width:100%;
+  aspect-ratio:1/1;
+  object-fit:cover;
+}
+
+.front-main .shop-card .shop-body{padding:12px;}
+
+@media (max-width:1020px){
+  .front-grid{
+    grid-template-columns:1fr;
+    gap:44px;
+  }
+  .front-main .shop-list{grid-template-columns:repeat(2, minmax(0,1fr));}
+}
+
+@media (max-width:760px){
+  .front-main .shop-list{grid-template-columns:1fr;}
+}
