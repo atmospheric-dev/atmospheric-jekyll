@@ -7013,3 +7013,18 @@ body.modal-open{
   background:var(--accent);
   color:#111;
 }
+.front-main{display:flex;flex-direction:column;}
+
+.front-main .shop-block{
+  margin-top:auto;
+  padding-top:32px;
+}
+.front-main .shop-list{
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:18px;
+}
+.front-main .shop-card .shop-body{padding:10px 2px 0;}
+.front-main .shop-card .shop-title{font-size:.78rem;line-height:1.35;}
+.front-main .shop-card .shop-note{font-size:.56rem;letter-spacing:.08em;}
+
+.side-right .radio-card{max-width:none;margin:0;}
