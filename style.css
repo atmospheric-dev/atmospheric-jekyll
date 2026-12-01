@@ -4903,88 +4903,46 @@ body.modal-open{
 .side-right{display:flex;flex-direction:column;gap:34px;min-width:0;}
 .side-block{min-width:0;}
 
-/* ====== РЕЦЕНЗИИ НА ГЛАВНОЙ: ПОДПИСЬ НА ОБЛОЖКЕ ====== */
+/* ====== РЕЦЕНЗИИ: СЕТКА 3×2 ====== */
 .latest-releases{
   display:grid;
-  grid-template-columns:repeat(3, 1fr);
-  gap:18px 16px;
-  margin-top:20px;
+  grid-template-columns:repeat(3,1fr);
+  gap:24px 18px;
+  margin-top:6px;
 }
-
-.lr-card{
-  display:block;
-  text-decoration:none;
-  color:inherit;
-}
+.lr-card{display:block;text-decoration:none;color:inherit;}
+.lr-card:hover{opacity:1;text-decoration:none;}
 
 .lr-cover{
-  position:relative;
-  display:block;
-  aspect-ratio:1/1;
-  overflow:hidden;
-  background:#151416;
+  display:block;position:relative;padding-top:100%;
+  border:1px solid var(--line);overflow:hidden;
+  background:rgba(0,0,0,.3);
+  transition:border-color .2s;
 }
-
 .lr-cover img{
-  display:block;
-  width:100%;
-  height:100%;
+  position:absolute;inset:0;width:100%;height:100%;
   object-fit:cover;
-  transition:transform .35s ease;
+  transition:transform .35s ease,opacity .2s;
 }
+.lr-card:hover .lr-cover{border-color:var(--accent);}
+.lr-card:hover .lr-cover img{transform:scale(1.04);opacity:.85;}
 
-.lr-card:hover .lr-cover img{
-  transform:scale(1.03);
-}
-
-.lr-overlay{
-  position:absolute;
-  left:0;
-  right:0;
-  bottom:0;
-  display:flex;
-  flex-direction:column;
-  gap:2px;
-  padding:34px 10px 9px;
-  background:linear-gradient(to top,
-    rgba(8,7,7,.94) 0%,
-    rgba(8,7,7,.82) 42%,
-    rgba(8,7,7,0) 100%);
-}
-
+.lr-body{display:block;padding-top:9px;}
 .lr-artist{
-  font-family:'Courier New',monospace;
-  font-size:.62rem;
-  letter-spacing:.13em;
-  text-transform:uppercase;
-  color:#a8a199;
+  display:block;font-family:'Courier New',monospace;
+  font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--text-dim);margin-bottom:4px;
 }
-
 .lr-title{
-  font-family:Georgia,serif;
-  font-size:.9rem;
-  line-height:1.25;
-  color:#ece7df;
+  display:block;font-family:Georgia,serif;
+  font-size:.92rem;line-height:1.3;color:var(--text);
+  transition:color .2s;
 }
-
+.lr-card:hover .lr-title{color:var(--accent);}
 .lr-year{
-  font-size:.8rem;
-  color:#9a938a;
-}
-
-.lr-badge{
-  position:absolute;
-  top:8px;
-  right:8px;
-  z-index:2;
-  font-family:'Courier New',monospace;
-  font-size:.68rem;
-  letter-spacing:.04em;
-  color:#f0e6d6;
-  background:rgba(176,142,90,.82);
-  border:1px solid rgba(240,230,214,.35);
-  padding:3px 7px;
-  line-height:1.1;
+  display:block;font-family:'Courier New',monospace;
+  font-size:.58rem;letter-spacing:.08em;
+  color:var(--text-dim);margin-top:4px;
 }
 .front-more{margin:24px 0 0;}
 
@@ -5020,7 +4978,7 @@ body.modal-open{
   .latest-releases,.weekly-grid{grid-template-columns:repeat(2,1fr);gap:20px 12px;}
 }
 /* ====== РАДИО В ЛЕВОЙ КОЛОНКЕ ====== */
-.radio-box{margin-top:-54px;padding-bottom:0;}
+.radio-box{margin-top:34px;}
 
 .radio-card{
   display:flex;
@@ -6439,6 +6397,46 @@ body.modal-open{
 .side-right .concert-block{margin-top:0;}
 .side-right .radio-box{flex:0 0 auto;margin-top:0;}
 
+/* ====== МЕРЧ ПОД РЕЦЕНЗИЯМИ: 3 В РЯД ====== */
+.front-main .shop-block{margin-top:44px;}
+
+.front-main .shop-list{
+  display:grid;
+  grid-template-columns:repeat(3, minmax(0,1fr));
+  gap:18px;
+}
+
+.front-main .shop-card{
+  display:flex;
+  flex-direction:column;
+  height:100%;
+}
+
+.front-main .shop-card .shop-img{
+  width:100%;
+  border-right:0;
+  border-bottom:1px solid var(--line);
+}
+
+.front-main .shop-card .shop-img img{
+  width:100%;
+  aspect-ratio:1/1;
+  object-fit:cover;
+}
+
+.front-main .shop-card .shop-body{padding:12px;}
+
+@media (max-width:1020px){
+  .front-grid{
+    grid-template-columns:1fr;
+    gap:44px;
+  }
+  .front-main .shop-list{grid-template-columns:repeat(2, minmax(0,1fr));}
+}
+
+@media (max-width:760px){
+  .front-main .shop-list{grid-template-columns:1fr;}
+}
 /* ====== ГЛАВНАЯ: ВЫРАВНИВАНИЕ КОЛОНОК ====== */
 
 /* правая колонка: концерты тянутся до низа рецензий, радио — сразу под ними */
@@ -6484,6 +6482,30 @@ body.modal-open{
   font-style:italic;
 }
 
+/* ====== МЕРЧ: 5 В РЯД ====== */
+.front-main .shop-list{
+  grid-template-columns:repeat(5, minmax(0,1fr));
+  gap:14px;
+}
+
+/* мерч выровнен по высоте с радио */
+.front-main .shop-block{
+  margin-top:auto;
+  padding-top:44px;
+}
+
+.front-main .shop-card .shop-title{font-size:.7rem;}
+.front-main .shop-card .shop-note{font-size:.52rem;}
+
+@media (max-width:1020px){
+  .side-right{height:auto;}
+  .front-main .shop-list{grid-template-columns:repeat(3, minmax(0,1fr));}
+  .front-main .shop-block{margin-top:44px;}
+}
+
+@media (max-width:760px){
+  .front-main .shop-list{grid-template-columns:repeat(2, minmax(0,1fr));}
+}
 /* ====== РАДИО: ССЫЛКА В ЗАГОЛОВКЕ ====== */
 .radio-heading a{
   color:var(--accent);
@@ -6492,6 +6514,95 @@ body.modal-open{
 }
 .radio-heading a:hover{opacity:.75;}
 
+/* ====== МЕРЧ: БЛИЖЕ К РЕЦЕНЗИЯМ, ШРИФТ МЕНЬШЕ ====== */
+.front-main .shop-block{
+  margin-top:0;
+  padding-top:28px;
+}
+
+.front-main .shop-card .shop-title{
+  font-size:.62rem;
+  letter-spacing:.06em;
+  line-height:1.4;
+}
+
+.front-main .shop-card .shop-note{
+  font-size:.46rem;
+  letter-spacing:.1em;
+}
+
+.front-main .shop-card .shop-body{padding:10px;}
+/* ====== МЕРЧ: ТЕКСТ ПОЛНОСТЬЮ ПОМЕЩАЕТСЯ, ПЕРЕНОС ====== */
+.front-main .shop-card{
+  overflow:hidden;
+  min-width:0;
+  max-width:100%;
+  align-items:stretch;
+}
+
+.front-main .shop-card .shop-body{
+  overflow:hidden;
+  min-width:0;
+  max-width:100%;
+  width:100%;
+  padding:10px 8px;
+}
+
+.front-main .shop-card .shop-title,
+.front-main .shop-card .shop-note{
+  display:block;
+  width:100%;
+  max-width:100%;
+  height:auto;
+  overflow:visible;
+  white-space:normal;
+  word-wrap:break-word;
+  overflow-wrap:break-word;
+  hyphens:auto;
+  text-overflow:clip;
+  font-size:.6rem;
+  line-height:1.35;
+  letter-spacing:.04em;
+}
+
+.front-main .shop-card .shop-note{
+  font-size:.46rem;
+  letter-spacing:.08em;
+  margin-top:4px;
+}
+/* ====== МЕРЧ: ПЕРЕНОС ТЕКСТА, БЕЗ ОБРЕЗКИ ====== */
+.front-main .shop-card .shop-body{
+  display:block;
+  width:100%;
+  padding:10px 6px 12px;
+}
+
+.front-main .shop-card .shop-title{
+  display:block;
+  font-size:.58rem;
+  line-height:1.3;
+  letter-spacing:0;
+  white-space:normal;
+  overflow:visible;
+  text-overflow:clip;
+  word-break:normal;
+  overflow-wrap:break-word;
+  hyphens:auto;
+  /* разрешаем перенос по дефису и между словами */
+  -webkit-hyphens:auto;
+}
+
+.front-main .shop-card .shop-note{
+  display:block;
+  font-size:.44rem;
+  line-height:1.3;
+  white-space:normal;
+  overflow:visible;
+}
+.front-main .shop-card .shop-title{
+  overflow-wrap:anywhere;
+  word-break:break-word;
+}
 /* ====== ГОБЛИНСКОЙНЫ: ПОДСКАЗКА И ПОДПИСЬ ====== */
 .u-coin-tip-host{
   position:relative;
@@ -6859,91 +6970,4 @@ body.modal-open{
 .about-btn:hover{
   background:var(--accent);
   color:#111;
-}
-/* ====== РАДИО: ПОДНЯТЬ К МЕРЧУ И ЦЕНТР ЗАГОЛОВКА ====== */
-.side-left .radio-box{
-  margin-top:-56px;
-}
-
-.radio-heading{
-  text-align:center;
-  margin-bottom:12px;
-}
-/* ====== РАДИО: ТОЧНАЯ ПОДГОНКА К МЕРЧУ ====== */
-.side-left .radio-box{
-  margin-top:40px;
-}
-/* ====== МЕРЧ ПОД РЕЦЕНЗИЯМИ: 3 В РЯД ====== */
-.front-main .shop-block{
-  margin-top:44px;
-}
-
-.front-main .shop-list{
-  display:grid;
-  grid-template-columns:repeat(3, minmax(0,1fr));
-  gap:16px;
-}
-
-.front-main .shop-card{
-  display:flex;
-  flex-direction:column;
-  height:100%;
-  min-width:0;
-}
-
-.front-main .shop-card .shop-img{
-  width:100%;
-  border-bottom:1px solid var(--line);
-}
-
-.front-main .shop-card .shop-img img{
-  display:block;
-  width:100%;
-  aspect-ratio:1/1;
-  object-fit:cover;
-}
-
-.front-main .shop-card .shop-body{
-  display:block;
-  width:100%;
-  min-width:0;
-  padding:10px 8px 12px;
-}
-
-/* текст переносится целиком, без обрывков */
-.front-main .shop-card .shop-title{
-  display:block;
-  font-size:.72rem;
-  line-height:1.35;
-  letter-spacing:0;
-  white-space:normal;
-  overflow-wrap:break-word;
-  hyphens:auto;
-}
-
-.front-main .shop-card .shop-note{
-  display:block;
-  font-size:.56rem;
-  line-height:1.3;
-  letter-spacing:.06em;
-  margin-top:4px;
-  white-space:normal;
-  overflow-wrap:break-word;
-}
-
-@media (max-width:1020px){
-  .front-grid{
-    grid-template-columns:1fr;
-    gap:44px;
-  }
-  .front-main .shop-list{
-    grid-template-columns:repeat(3, minmax(0,1fr));
-  }
-}
-
-@media (max-width:760px){
-  .front-main .shop-list{
-    grid-template-columns:repeat(2, minmax(0,1fr));
-    gap:12px;
-  }
 }
