@@ -7022,3 +7022,7 @@ body.modal-open{
   text-align:center;
   margin-bottom:12px;
 }
+/* ====== РАДИО: ТОЧНАЯ ПОДГОНКА К МЕРЧУ ====== */
+.side-left .radio-box{
+  margin-top:-24px;
+}
