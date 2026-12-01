@@ -5020,7 +5020,7 @@ body.modal-open{
   .latest-releases,.weekly-grid{grid-template-columns:repeat(2,1fr);gap:20px 12px;}
 }
 /* ====== РАДИО В ЛЕВОЙ КОЛОНКЕ ====== */
-.radio-box{margin-top:34px;}
+.radio-box{margin-top:-54px;padding-bottom:0;}
 
 .radio-card{
   display:flex;
@@ -7012,4 +7012,13 @@ body.modal-open{
 .about-btn:hover{
   background:var(--accent);
   color:#111;
+}
+/* ====== РАДИО: ПОДНЯТЬ К МЕРЧУ И ЦЕНТР ЗАГОЛОВКА ====== */
+.side-left .radio-box{
+  margin-top:-56px;
+}
+
+.radio-heading{
+  text-align:center;
+  margin-bottom:12px;
 }
