@@ -50,18 +50,18 @@
 
     var album = box.dataset.album;
     var path = window.location.pathname;
-    var crows = box.querySelector('.seal-crows');
+    var crows = box.querySelectorAll('.crow');
     var avgNum = box.querySelector('.seal-avg-num');
     var viewsNum = box.querySelector('.seal-views-num');
     var busy = false;
 
     function paint(avg, votes) {
-      crows.querySelectorAll('.crow').forEach(function (btn) {
-        var n = parseInt(btn.dataset.value, 10);
-        btn.classList.toggle('is-on', !!votes && n <= Math.round(avg));
-      });
-      avgNum.textContent = votes
-        ? avg.toFixed(1).replace('.', ',') + ' · ' + votes + ' гл.'
+      for (var i = 0; i < crows.length; i++) {
+        var n = parseInt(crows[i].dataset.value, 10);
+        crows[i].classList.toggle('is-on', votes > 0 && n <= Math.round(avg));
+      }
+      avgNum.textContent = votes > 0
+        ? (Math.round(avg * 10) / 10).toFixed(1).replace('.', ',') + ' · ' + votes
         : 'нет оценок';
     }
 
@@ -69,44 +69,38 @@
       var s = await rpc('album_stats', { p_album: album });
       var row = s && s[0];
       if (!row) return;
-      if (viewsNum.textContent === '—') viewsNum.textContent = row.views || 0;
-      paint(row.avg_value ? parseFloat(row.avg_value) : 0, Number(row.votes) || 0);
+      paint(parseFloat(row.avg_value) || 0, Number(row.votes) || 0);
     }
 
-    (async function views() {
+    async function countView() {
       try {
-        if (sessionStorage.getItem('atmos_view_' + path)) {
-          await refresh();
-          return;
-        }
+        if (sessionStorage.getItem('atmos_view_' + path)) return;
         var c = await rpc('bump_view', { p_path: path });
         viewsNum.textContent = c;
         sessionStorage.setItem('atmos_view_' + path, '1');
-      } catch (e) { /* молча */ }
-      try { await refresh(); } catch (e) { /* молча */ }
-    })();
+      } catch (e) {}
+    }
 
-    crows.querySelectorAll('.crow').forEach(function (btn) {
-      btn.addEventListener('click', async function () {
+    countView().then(refresh).catch(function () {});
+
+    for (var i = 0; i < crows.length; i++) {
+      crows[i].addEventListener('click', async function () {
         if (busy) return;
         busy = true;
-        var value = parseInt(btn.dataset.value, 10);
+        var value = parseInt(this.dataset.value, 10);
 
         try {
           var token = await getToken();
           var out = await rpc('rate_album_guest', {
-            p_album: album, p_value: value, p_visitor: visitorId()
+            p_album: album,
+            p_value: value,
+            p_visitor: visitorId()
           }, token);
 
-          if (out && out.ok === false) {
-            alert(out.error === 'auth'
-              ? 'Войдите, чтобы оценить альбом.'
-              : 'Не удалось сохранить оценку: ' + (out.error || 'ошибка'));
+          if (!out || out.ok !== true) {
+            alert('Не удалось сохранить оценку: ' + ((out && out.error) || 'ошибка'));
+            busy = false;
             return;
-          }
-
-          if (out && out.coins && typeof window.showCoinToast === 'function') {
-            window.showCoinToast('+' + out.coins + ' гоблинкойнов');
           }
         } catch (e) {
           alert('Не удалось сохранить оценку. Попробуйте ещё раз.');
@@ -114,12 +108,12 @@
           return;
         }
 
-        /* статистику тянем ОТДЕЛЬНО и независимо: если она не загрузилась,
-           оценка всё равно уже сохранена и окно ошибки не появится */
-        try { await refresh(); } catch (e) { /* молча */ }
         busy = false;
+
+        try { await refresh(); }
+        catch (e) { console.error('stats:', e); }
       });
-    });
+    }
   });
 })();
 </script>
