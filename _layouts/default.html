@@ -168,33 +168,49 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (function () {
-  var link = document.getElementById('nav-mod');
-  if (!link) return;
+  if (window.__atm) return;
 
+  var lib = window.supabaseLib || window.supabase;
+  if (!lib || typeof lib.createClient !== 'function') return;
+
+  window.supabaseLib = lib;
+
+  window.__atm = lib.createClient(
+    'https://ojqefhakkmwmztxplcqv.supabase.co',
+    'sb_publishable_AKddWEkn4NKRScV70we-dg_HDeKR-yZ'
+  );
+
+  window.supabase = window.__atm;
+})();
+</script>
+
+<script>
+(function () {
   function init() {
-    if (!window.supabase) return;
+    var sb = window.__atm;
+    if (!sb) return;
 
-    var sb = window.__atm || window.supabase.createClient(
-      'https://ojqefhakkmwmztxplcqv.supabase.co',
-      'sb_publishable_AKddWEkn4NKRScV70we-dg_HDeKR-yZ'
-    );
-    window.__atm = sb;
+    var link = document.getElementById('nav-mod');
+    if (link) {
+      function check() {
+        sb.rpc('my_role').then(function (res) {
+          var role = (res && res.data) ? res.data : 'user';
+          link.hidden = !(role === 'moderator' || role === 'owner');
+        }).catch(function () {
+          link.hidden = true;
+        });
+      }
 
-    function check() {
-      sb.rpc('my_role').then(function (res) {
-        var role = (res && res.data) ? res.data : 'user';
-        link.hidden = !(role === 'moderator' || role === 'owner');
-      }).catch(function () {
-        link.hidden = true;
-      });
+      check();
+      sb.auth.onAuthStateChange(function () { check(); });
     }
-
-    check();
-    sb.auth.onAuthStateChange(function () { check(); });
   }
 
-  if (window.supabase) init();
-  else window.addEventListener('load', init);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
 })();
 </script>
 
