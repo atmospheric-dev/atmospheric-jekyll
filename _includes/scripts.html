@@ -6,26 +6,43 @@
 
   function visitorId() {
     var k = 'atmos_visitor';
-    var v = localStorage.getItem(k);
+    var v = null;
+    try { v = localStorage.getItem(k); } catch (e) {}
     if (!v) {
       v = 'v_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
-      localStorage.setItem(k, v);
+      try { localStorage.setItem(k, v); } catch (e) {}
     }
     return v;
   }
 
-  async function rpc(fn, body) {
+  async function rpc(fn, body, token) {
     var res = await fetch(SUPABASE_URL + '/rest/v1/rpc/' + fn, {
       method: 'POST',
       headers: {
         'apikey': SUPABASE_KEY,
-        'Authorization': 'Bearer ' + SUPABASE_KEY,
+        'Authorization': 'Bearer ' + (token || SUPABASE_KEY),
         'Content-Type': 'application/json'
       },
       body: JSON.stringify(body)
     });
-    if (!res.ok) throw new Error('rpc ' + fn + ': ' + res.status);
-    return res.json();
+    var out = null;
+    try { out = await res.json(); } catch (e) {}
+    if (!res.ok) {
+      console.error('rpc ' + fn + ' → ' + res.status, out);
+      throw new Error('rpc ' + fn + ': ' + res.status);
+    }
+    return out;
+  }
+
+  async function getToken() {
+    try {
+      var sb = window.__atm;
+      if (!sb || !sb.auth) return null;
+      var sess = await sb.auth.getSession();
+      return sess && sess.data && sess.data.session && sess.data.session.access_token || null;
+    } catch (e) {
+      return null;
+    }
   }
 
   document.addEventListener('DOMContentLoaded', async function () {
@@ -38,20 +55,6 @@
     var avgNum = box.querySelector('.seal-avg-num');
     var viewsNum = box.querySelector('.seal-views-num');
 
-    /* ---------- просмотры ---------- */
-    try {
-      var seen = sessionStorage.getItem('atmos_view_' + path);
-      if (!seen) {
-        var c = await rpc('bump_view', { p_path: path });
-        viewsNum.textContent = c;
-        sessionStorage.setItem('atmos_view_' + path, '1');
-      } else {
-        var s0 = await rpc('album_stats', { p_album: album });
-        viewsNum.textContent = (s0 && s0[0] && s0[0].views) || 0;
-      }
-    } catch (e) { console.warn(e); }
-
-    /* ---------- отрисовка ворон ---------- */
     function paint(avg, votes) {
       if (!votes) {
         crows.querySelectorAll('.crow').forEach(function (btn) {
@@ -60,14 +63,11 @@
         avgNum.textContent = 'нет оценок';
         return;
       }
-
       var filled = Math.floor(avg + 0.5);
-
       crows.querySelectorAll('.crow').forEach(function (btn) {
         var n = parseInt(btn.dataset.value, 10);
         btn.classList.toggle('is-on', n <= filled);
       });
-
       avgNum.textContent = avg.toFixed(1).replace('.', ',') + ' · ' + votes + ' гл.';
     }
 
@@ -81,6 +81,17 @@
         }
       } catch (e) { console.warn(e); }
     }
+
+    /* ---------- просмотры ---------- */
+    try {
+      var seen = sessionStorage.getItem('atmos_view_' + path);
+      if (!seen) {
+        var c = await rpc('bump_view', { p_path: path });
+        viewsNum.textContent = c;
+        sessionStorage.setItem('atmos_view_' + path, '1');
+      }
+    } catch (e) { console.warn(e); }
+
     refresh();
 
     /* ---------- голосование ---------- */
@@ -88,51 +99,33 @@
       btn.addEventListener('click', async function () {
         var value = parseInt(btn.dataset.value, 10);
 
-        /* нужен вход: rate_album начисляет монеты только авторизованным */
-        var token = null;
+        var token = await getToken();
+
         try {
-          var sb = window.__atm;
-          if (sb && sb.auth) {
-            var sess = await sb.auth.getSession();
-            token = sess && sess.data && sess.data.session && sess.data.session.access_token;
+          var out = await rpc('rate_album_guest', {
+            p_album: album,
+            p_value: value,
+            p_visitor: visitorId()
+          }, token);
+
+          if (out && out.error === 'auth') {
+            alert('Войдите, чтобы оценить альбом.');
+            return;
           }
-        } catch (e) { token = null; }
+          if (out && out.ok === false) {
+            alert('Не удалось сохранить оценку: ' + (out.error || 'ошибка'));
+            return;
+          }
 
-        if (!token) {
-          /* гость — обычная запись без монет */
-          try {
-            await fetch(SUPABASE_URL + '/rest/v1/ratings?on_conflict=album,visitor', {
-              method: 'POST',
-              headers: {
-                'apikey': SUPABASE_KEY,
-                'Authorization': 'Bearer ' + SUPABASE_KEY,
-                'Content-Type': 'application/json',
-                'Prefer': 'resolution=merge-duplicates,return=minimal'
-              },
-              body: JSON.stringify({ album: album, visitor: visitorId(), value: value })
-            });
-            await refresh();
-          } catch (e) { console.warn(e); }
-          return;
-        }
-
-        /* вошедший — через rate_album, с начислением монет */
-        try {
-          var res = await fetch(SUPABASE_URL + '/rest/v1/rpc/rate_album', {
-            method: 'POST',
-            headers: {
-              'apikey': SUPABASE_KEY,
-              'Authorization': 'Bearer ' + token,
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ p_album: album, p_value: value })
-          });
-          var r = await res.json();
           await refresh();
-          if (r && r.ok && r.coins && typeof window.showCoinToast === 'function') {
-            window.showCoinToast(r.coins);
+
+          if (out && out.coins && typeof window.showCoinToast === 'function') {
+            window.showCoinToast(out.coins);
           }
-        } catch (e) { console.warn(e); }
+        } catch (e) {
+          console.error('Оценка не сохранена:', e);
+          alert('Не удалось сохранить оценку. Попробуйте ещё раз.');
+        }
       });
     });
   });
