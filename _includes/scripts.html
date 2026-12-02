@@ -1,78 +1,74 @@
+<!-- Supabase: просмотры и оценки -->
 <script>
 (function () {
   var SUPABASE_URL = 'https://ojqefhakkmwmztxplcqv.supabase.co';
   var SUPABASE_KEY = 'sb_publishable_AKddWEkn4NKRScV70we-dg_HDeKR-yZ';
 
   function visitorId() {
-    var v = null;
-    try { v = localStorage.getItem('atmos_visitor'); } catch (e) {}
+    var k = 'atmos_visitor';
+    var v = localStorage.getItem(k);
     if (!v) {
       v = 'v_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
-      try { localStorage.setItem('atmos_visitor', v); } catch (e) {}
+      localStorage.setItem(k, v);
     }
     return v;
   }
 
-  function getClient() {
-    if (window.__atm) return window.__atm;
-    var lib = window.supabaseLib || window.supabase;
-    if (!lib || typeof lib.createClient !== 'function') return null;
-    window.supabaseLib = lib;
-    window.__atm = lib.createClient(SUPABASE_URL, SUPABASE_KEY);
-    window.supabase = window.__atm;
-    return window.__atm;
-  }
-
-  async function token() {
-    try {
-      var sb = getClient();
-      if (!sb || !sb.auth) return null;
-      var s = await sb.auth.getSession();
-      return (s && s.data && s.data.session && s.data.session.access_token) || null;
-    } catch (e) { return null; }
-  }
-
-  async function rpc(fn, body, tok) {
+  async function rpc(fn, body) {
     var res = await fetch(SUPABASE_URL + '/rest/v1/rpc/' + fn, {
       method: 'POST',
       headers: {
         'apikey': SUPABASE_KEY,
-        'Authorization': 'Bearer ' + (tok || SUPABASE_KEY),
+        'Authorization': 'Bearer ' + SUPABASE_KEY,
         'Content-Type': 'application/json'
       },
       body: JSON.stringify(body)
     });
-    var out = null;
-    try { out = await res.json(); } catch (e) {}
-    if (!res.ok) {
-      console.error('rpc ' + fn + ' → ' + res.status, out);
-      throw new Error('rpc ' + fn + ': ' + res.status);
-    }
-    return out;
+    if (!res.ok) throw new Error('rpc ' + fn + ': ' + res.status);
+    return res.json();
   }
 
-  document.addEventListener('DOMContentLoaded', function () {
+  document.addEventListener('DOMContentLoaded', async function () {
     var box = document.querySelector('.seal-rating');
-    if (box) initRating(box);
-    initCards();
-  });
+    if (!box) return;
 
-  function initRating(box) {
     var album = box.dataset.album;
     var path = window.location.pathname;
-    var crows = box.querySelectorAll('.crow');
+    var crows = box.querySelector('.seal-crows');
     var avgNum = box.querySelector('.seal-avg-num');
     var viewsNum = box.querySelector('.seal-views-num');
-    var busy = false;
 
-    function paint(avg, votes) {
-      for (var i = 0; i < crows.length; i++) {
-        var n = parseInt(crows[i].dataset.value, 10);
-        crows[i].classList.toggle('is-on', votes > 0 && n <= Math.round(avg));
+    /* ---------- просмотры ---------- */
+    try {
+      var seen = sessionStorage.getItem('atmos_view_' + path);
+      if (!seen) {
+        var c = await rpc('bump_view', { p_path: path });
+        viewsNum.textContent = c;
+        sessionStorage.setItem('atmos_view_' + path, '1');
+      } else {
+        var s0 = await rpc('album_stats', { p_album: album });
+        viewsNum.textContent = (s0 && s0[0] && s0[0].views) || 0;
       }
-      avgNum.textContent = votes > 0
-        ? (Math.round(avg * 10) / 10).toFixed(1).replace('.', ',') + ' · ' + votes
-        : 'нет оценок';
+    } catch (e) { console.warn(e); }
+
+    /* ---------- отрисовка ворон ---------- */
+    function paint(avg, votes) {
+      if (!votes) {
+        crows.querySelectorAll('.crow').forEach(function (btn) {
+          btn.classList.remove('is-on');
+        });
+        avgNum.textContent = 'нет оценок';
+        return;
+      }
+
+      var filled = Math.floor(avg + 0.5);
+
+      crows.querySelectorAll('.crow').forEach(function (btn) {
+        var n = parseInt(btn.dataset.value, 10);
+        btn.classList.toggle('is-on', n <= filled);
+      });
+
+      avgNum.textContent = avg.toFixed(1).replace('.', ',') + ' · ' + votes + ' гл.';
     }
 
     async function refresh() {
@@ -80,56 +76,73 @@
         var s = await rpc('album_stats', { p_album: album });
         var row = s && s[0];
         if (row) {
-          if (viewsNum && viewsNum.textContent === '—') viewsNum.textContent = row.views || 0;
-          paint(parseFloat(row.avg_value) || 0, Number(row.votes) || 0);
+          if (viewsNum.textContent === '—') viewsNum.textContent = row.views || 0;
+          paint(row.avg_value ? parseFloat(row.avg_value) : 0, Number(row.votes) || 0);
         }
-      } catch (e) { console.warn('stats:', e); }
+      } catch (e) { console.warn(e); }
     }
+    refresh();
 
-    (async function views() {
-      try {
-        if (!sessionStorage.getItem('atmos_view_' + path)) {
-          var c = await rpc('bump_view', { p_path: path });
-          if (viewsNum) viewsNum.textContent = c;
-          sessionStorage.setItem('atmos_view_' + path, '1');
-        }
-      } catch (e) {}
-      refresh();
-    })();
-
-    for (var i = 0; i < crows.length; i++) {
-      crows[i].addEventListener('click', async function () {
-        if (busy) return;
-        busy = true;
-        var value = parseInt(this.dataset.value, 10);
-        var ok = false;
+    /* ---------- голосование ---------- */
+    crows.querySelectorAll('.crow').forEach(function (btn) {
+      btn.addEventListener('click', async function () {
+        var value = parseInt(btn.dataset.value, 10);
 
         try {
-          var t = await token();
-          var out = await rpc('rate_album_guest', {
-            p_album: album,
-            p_value: value,
-            p_visitor: visitorId()
-          }, t);
-          ok = !!(out && out.ok === true);
-          if (!ok) alert('Не удалось сохранить оценку: ' + ((out && out.error) || 'ошибка'));
+          var res = await fetch(SUPABASE_URL + '/rest/v1/ratings?on_conflict=album,visitor', {
+            method: 'POST',
+            headers: {
+              'apikey': SUPABASE_KEY,
+              'Authorization': 'Bearer ' + SUPABASE_KEY,
+              'Content-Type': 'application/json',
+              'Prefer': 'resolution=merge-duplicates,return=minimal'
+            },
+            body: JSON.stringify({ album: album, visitor: visitorId(), value: value })
+          });
+          if (!res.ok) {
+            var err = await res.text().catch(function () { return ''; });
+            console.error('rating', res.status, err);
+            alert('Не удалось поставить оценку (' + res.status + ')');
+          }
         } catch (e) {
-          alert('Не удалось сохранить оценку. Попробуйте ещё раз.');
+          console.error(e);
+          alert('Не удалось поставить оценку.');
         }
 
-        busy = false;
-        if (ok) await refresh();
+        /* обновляем и просмотры, и оценки независимо от результата вставки */
+        await refresh();
       });
-    }
-  }
+    });
+  });
+})();
+</script>
 
-  async function initCards() {
+<!-- Оценки на обложках каталога -->
+<script>
+(function () {
+  var SUPABASE_URL = 'https://ojqefhakkmwmztxplcqv.supabase.co';
+  var SUPABASE_KEY = 'sb_publishable_AKddWEkn4NKRScV70we-dg_HDeKR-yZ';
+
+  document.addEventListener('DOMContentLoaded', async function () {
     var cards = document.querySelectorAll('.release[data-album]');
     if (!cards.length) return;
+
     try {
-      var rows = await rpc('album_stats_all', {});
+      var res = await fetch(SUPABASE_URL + '/rest/v1/rpc/album_stats_all', {
+        method: 'POST',
+        headers: {
+          'apikey': SUPABASE_KEY,
+          'Authorization': 'Bearer ' + SUPABASE_KEY,
+          'Content-Type': 'application/json'
+        },
+        body: '{}'
+      });
+      if (!res.ok) throw new Error('album_stats_all: ' + res.status);
+      var rows = await res.json();
+
       var map = {};
       rows.forEach(function (r) { map[r.album] = r; });
+
       cards.forEach(function (card) {
         var row = map[card.dataset.album];
         var badge = card.querySelector('.release-badge');
@@ -138,7 +151,7 @@
         badge.title = row.votes + ' гл.';
         badge.hidden = false;
       });
-    } catch (e) { console.warn('cards:', e); }
-  }
+    } catch (e) { console.warn(e); }
+  });
 })();
 </script>
