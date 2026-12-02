@@ -2,13 +2,18 @@
 (function () {
   function client() {
     if (window.__atm) return window.__atm;
-    if (!window.supabase) return null;
-    window.__atm = window.supabase.createClient(
+    var lib = window.supabaseLib || window.supabase;
+    if (!lib || typeof lib.createClient !== 'function') return null;
+    window.supabaseLib = lib;
+    window.__atm = lib.createClient(
       'https://ojqefhakkmwmztxplcqv.supabase.co',
       'sb_publishable_AKddWEkn4NKRScV70we-dg_HDeKR-yZ'
     );
+    window.supabase = window.__atm;
     return window.__atm;
   }
+
+  window.__atmClient = client;
 
   function toast(text, sub) {
     var box = document.createElement('div');
@@ -58,6 +63,7 @@
       return sb.rpc('claim_daily').then(function (r) {
         var d = r && r.data;
         try { localStorage.setItem(key, String(now)); } catch (e) {}
+        if (r && r.error) { console.error('claim_daily:', r.error); return; }
         if (!d || !d.ok) return;
 
         var left = '';
@@ -68,12 +74,12 @@
 
         toast('+' + d.amount + ' гоблинкойнов', left + ' · всего ' + d.balance);
       });
-    }).catch(function () {});
+    }).catch(function (e) { console.error('claim:', e); });
   }
 
   function boot() {
     var sb = client();
-    if (!sb) return;
+    if (!sb) { console.error('Supabase-клиент не создан: библиотека не загрузилась'); return; }
 
     sb.auth.onAuthStateChange(function (event) {
       if (event === 'SIGNED_IN') claim(sb);
@@ -82,8 +88,11 @@
     claim(sb);
   }
 
-  if (window.supabase) boot();
-  else window.addEventListener('load', boot);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
 })();
 </script>
 
