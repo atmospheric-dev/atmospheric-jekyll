@@ -5,7 +5,7 @@ date: 2024-12-01
 published: 2026-12-03
 author: "Никита"
 photos_by: "Павел Педченко, Михаил Ююкин, mangoclown photo"
-photo: covers/interviews/below-the-sun/00.jpg
+photo: covers/interviews/below-the-sun/05.jpg
 guests: Quasar, Lightspeed, Void, Continuum
 description: "Интервью с командой Below The Sun — о «Immanence», дилогии, космосе внутри человека и эскапизме."
 ---
@@ -48,12 +48,10 @@ description: "Интервью с командой Below The Sun — о «Immane
 
 <p class="qa-a">«Восприятие, безусловно, меняется со временем, мы все развиваемся и обновляемся. Ширились интересы, обретался опыт, да и мир за это время значительно изменился... Например, по сравнению с временами, когда мы только начинали, сейчас гораздо понятнее, как продвигать музыку, и для этого появляется всё больше инструментов. На новом альбоме мы подняли вопросы гораздо более близкие человеку, чем абстрактный космос. В нем исследуется космос внутри нас, фундамент, на котором строится человеческое существование, и глубинные причины непринятия реальности. К сожалению, мир всё больше переворачивается с ног на голову, и вопросов возникает всё больше, несмотря на то, что общая картина происходящего достаточно прозрачна».</p>
 
-<figure class="note-figure">
-  <img src="{{ site.baseurl }}/covers/interviews/below-the-sun/04.jpg" alt="Below The Sun — Immanence">
-  <figcaption>Below The Sun — Immanence</figcaption>
-</figure>
-
 <div class="album-embed">
+  <div class="album-embed-cover">
+    <img src="{{ site.baseurl }}/covers/interviews/below-the-sun/04.jpg" alt="Below The Sun — Immanence">
+  </div>
   <div class="album-embed-player">
     <iframe src="https://bandcamp.com/EmbeddedPlayer/album=2766127634/size=large/bgcol=181615/linkcol=b08e5a/tracklist=true/artwork=none/transparent=true/" seamless loading="lazy"><a href="https://belowthesun.bandcamp.com/">Below The Sun</a></iframe>
   </div>
