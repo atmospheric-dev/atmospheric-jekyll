@@ -11,6 +11,10 @@ description: "Интервью с командой Below The Sun — о «Immane
 ---
 <p class="interview-lead">Изначально интервью было подготовлено для пятого выпуска нашего фанзина и оставалось долгое время только на его страницах, но нам важно, чтобы к этому разговору могли обратиться все, для кого музыка коллектива стала опорой, вдохновением или особой точкой зрения на реальность. Теперь, делая это интервью доступным в электронном виде, мы хотим, чтобы оно сохранило и продолжило присутствие тех, кто стоял у истоков и развития Below The Sun... Мы публикуем этот материал в память о Егоре и Михаиле.</p>
 
+<p class="playlist-link"><a href="https://vk.ru/below_the_sun" target="_blank" rel="noopener">Below The Sun во ВКонтакте</a></p>
+
+<p class="playlist-link"><a href="https://belowthesunband.bandcamp.com/album/immanence" target="_blank" rel="noopener">Below The Sun на Bandcamp</a></p>
+
 <figure class="note-figure">
   <img src="{{ site.baseurl }}/covers/interviews/below-the-sun/01.jpg" alt="Михаил и Егор">
   <figcaption>Михаил и Егор.</figcaption>
