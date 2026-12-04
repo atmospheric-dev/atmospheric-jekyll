@@ -29,6 +29,29 @@ layout: default
       Сообщество и блог о тяжёлой и тёмной музыке: блэк-метал, сладж,
       пост- и дум-метал, дарк-фолк, дарк-эмбиент, данжен-синт и близкие жанры.
     </p>
+        <div class="pulse" id="pulse">
+      <p class="pulse-label" id="pulse-label">Рецензии</p>
+
+      <div class="pulse-stage">
+        {% for cat in site.data.pulse %}
+        <div class="pulse-slide{% if forloop.first %} is-active{% endif %}" data-cat="{{ cat.key }}">
+          {% assign picks = site.categories[cat.key] | sample: 3 %}
+          {% for post in picks %}
+          <a class="pulse-card" href="{{ site.baseurl }}{{ post.url }}">
+            {% if post.cover %}<img src="{{ site.baseurl }}/{{ post.cover }}" alt="{{ post.title }}" loading="lazy">{% endif %}
+            <span class="pulse-title">{{ post.title }}</span>
+          </a>
+          {% endfor %}
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="pulse-dots">
+        {% for cat in site.data.pulse %}
+        <button type="button" class="pulse-dot{% if forloop.first %} is-active{% endif %}" data-i="{{ forloop.index0 }}" aria-label="{{ cat.label }}"></button>
+        {% endfor %}
+      </div>
+    </div>
   </div>
 </header>
 
@@ -415,6 +438,41 @@ layout: default
       });
     } catch (e) { console.warn(e); }
   });
+})();
+</script>
+
+<script>
+(function(){
+  var slides = document.querySelectorAll('.pulse-slide');
+  var dots   = document.querySelectorAll('.pulse-dot');
+  var label  = document.getElementById('pulse-label');
+  var labels = {{ site.data.pulse | map: 'label' | jsonify }};
+  if(!slides.length) return;
+
+  var i = 0, timer = null;
+
+  function show(n){
+    i = n % slides.length;
+    for(var k=0;k<slides.length;k++){
+      slides[k].classList.toggle('is-active', k===i);
+      dots[k].classList.toggle('is-active', k===i);
+    }
+    label.textContent = labels[i];
+  }
+
+  function start(){
+    stop();
+    timer = setInterval(function(){ show(i+1); }, 5000);
+  }
+  function stop(){ if(timer){ clearInterval(timer); timer = null; } }
+
+  for(var k=0;k<dots.length;k++){
+    dots[k].addEventListener('click', function(){
+      show(parseInt(this.dataset.i,10)); start();
+    });
+  }
+
+  start();
 })();
 </script>
   
