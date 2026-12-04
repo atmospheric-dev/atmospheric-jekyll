@@ -1,18 +1,18 @@
 - key: reviews
   label: Рецензии
   source: albums
-- key: note
+- key: notes
   label: Заметки с концертов
-  source: layout
-- key: interview
+  source: notes
+- key: interviews
   label: Интервью
-  source: layout
-- key: article
+  source: interviews
+- key: articles
   label: Статьи
-  source: layout
-- key: retrospective
+  source: articles
+- key: retrospectives
   label: Ретроспектива
-  source: layout
-- key: playlist
+  source: retrospectives
+- key: playlists
   label: Плейлисты
-  source: layout
+  source: playlists
