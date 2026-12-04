@@ -44,9 +44,9 @@ layout: default
           {% for post in picks %}
           <a class="pulse-card" href="{{ site.baseurl }}{{ post.url }}">
             {% if post.cover %}
-              <img src="{{ site.baseurl }}/{{ post.cover }}" alt="{{ post.title }}" loading="lazy">
+              <img src="{{ site.baseurl }}/{{ post.cover | remove_first: '/' }}" alt="{{ post.title }}" loading="lazy">
             {% elsif post.photo %}
-              <img src="{{ site.baseurl }}/{{ post.photo }}" alt="{{ post.title }}" loading="lazy">
+              <img src="{{ site.baseurl }}/{{ post.photo | remove_first: '/' }}" alt="{{ post.title }}" loading="lazy">
             {% endif %}
             <span class="pulse-title">{{ post.title }}</span>
           </a>
