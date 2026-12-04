@@ -42,10 +42,10 @@ layout: default
             {% assign picks = site[cat.source] | default: empty | sort: "date" | reverse %}
           {% endif %}
           {% for post in picks %}
-          {% assign img = post.cover | default: post.photo %}
+          {% assign img = post.cover | default: post.photo | default: '' | strip | remove_first: '/' %}
           <a class="pulse-card" href="{{ site.baseurl }}{{ post.url }}">
-            {% if img %}
-              <img src="{{ site.baseurl }}/{{ img | strip | remove_first: '/' }}" alt="{{ post.title }}" loading="lazy">
+            {% if img != '' %}
+              <img src="{{ site.baseurl }}/{{ img }}" alt="{{ post.title }}" loading="lazy">
             {% endif %}
             <span class="pulse-title">{{ post.title }}</span>
           </a>
@@ -76,10 +76,11 @@ layout: default
           <div class="latest-releases">
             {% assign recent = site.albums | default: empty | sort: "date" | reverse %}
             {% for album in recent limit: 9 %}
+            {% assign cover = album.cover | default: '' | strip | remove_first: '/' %}
             <a class="lr-card" href="{{ site.baseurl }}{{ album.url }}"
                data-album="{{ album.name | replace: '.md', '' }}">
               <span class="lr-cover">
-                <img src="{{ site.baseurl }}/{{ album.cover | strip | remove_first: '/' }}"
+                <img src="{{ site.baseurl }}/{{ cover }}"
                      alt="{{ album.artist }} — {{ album.title }}" loading="lazy">
                 <span class="lr-badge" hidden></span>
                 <span class="lr-overlay">
