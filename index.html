@@ -45,7 +45,7 @@ layout: default
           {% assign img = post.cover | default: post.photo %}
           <a class="pulse-card" href="{{ site.baseurl }}{{ post.url }}">
             {% if img %}
-              <img src="{{ site.baseurl }}/{{ img | remove_first: '/' }}" alt="{{ post.title }}" loading="lazy">
+              <img src="{{ site.baseurl }}/{{ img | strip | remove_first: '/' }}" alt="{{ post.title }}" loading="lazy">
             {% endif %}
             <span class="pulse-title">{{ post.title }}</span>
           </a>
@@ -79,7 +79,7 @@ layout: default
             <a class="lr-card" href="{{ site.baseurl }}{{ album.url }}"
                data-album="{{ album.name | replace: '.md', '' }}">
               <span class="lr-cover">
-                <img src="{{ site.baseurl }}/{{ album.cover | remove_first: '/' }}"
+                <img src="{{ site.baseurl }}/{{ album.cover | strip | remove_first: '/' }}"
                      alt="{{ album.artist }} — {{ album.title }}" loading="lazy">
                 <span class="lr-badge" hidden></span>
                 <span class="lr-overlay">
