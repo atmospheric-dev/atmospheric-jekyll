@@ -1,7 +1,7 @@
 - key: reviews
   label: Рецензии
   source: albums
-- key: concert
+- key: note
   label: Заметки с концертов
   source: layout
 - key: interview
