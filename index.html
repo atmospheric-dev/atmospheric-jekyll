@@ -35,7 +35,11 @@ layout: default
       <div class="pulse-stage">
         {% for cat in site.data.pulse %}
         <div class="pulse-slide{% if forloop.first %} is-active{% endif %}" data-cat="{{ cat.key }}">
-          {% assign picks = site.categories[cat.key] | sample: 3 %}
+          {% if cat.source == 'albums' %}
+  {% assign picks = site.albums | sample: 3 %}
+{% else %}
+  {% assign picks = site.categories[cat.key] | sample: 3 %}
+{% endif %}
           {% for post in picks %}
           <a class="pulse-card" href="{{ site.baseurl }}{{ post.url }}">
             {% if post.cover %}<img src="{{ site.baseurl }}/{{ post.cover }}" alt="{{ post.title }}" loading="lazy">{% endif %}
