@@ -7060,3 +7060,42 @@ body.modal-open{
   .pulse-stage{min-height:150px;}
   .pulse-title{font-size:.72rem;}
 }
+/* ====== ШАПКА: текст слева, пульс справа ====== */
+header .wrap{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 380px;
+  gap:48px;
+  align-items:end;
+}
+header .head-top{
+  grid-column:1 / -1;
+}
+header .pulse{
+  grid-column:2;
+  grid-row:2 / span 4;
+  align-self:start;
+  margin-top:1.6rem;
+}
+.pulse-slide{
+  grid-template-columns:repeat(3, 1fr);
+  gap:8px;
+}
+.pulse-stage{min-height:auto;}
+.pulse-card img{aspect-ratio:1/1;}
+.pulse-title{
+  font-size:.62rem;
+  line-height:1.25;
+  margin-top:.35rem;
+  display:-webkit-box;
+  -webkit-line-clamp:2;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+}
+.pulse-label{font-size:.6rem;margin-bottom:.5rem;}
+.pulse-dots{margin-top:.6rem;gap:7px;}
+.pulse-dot{width:7px;height:7px;}
+
+@media(max-width:900px){
+  header .wrap{grid-template-columns:1fr;}
+  header .pulse{grid-column:1;grid-row:auto;margin-top:2rem;}
+}
