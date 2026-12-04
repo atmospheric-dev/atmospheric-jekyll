@@ -1,12 +1,18 @@
 - key: reviews
   label: Рецензии
+  source: albums
 - key: concerts
   label: Заметки с концертов
+  source: categories
 - key: interviews
   label: Интервью
+  source: categories
 - key: articles
   label: Статьи
+  source: categories
 - key: retrospectives
   label: Ретроспектива
+  source: categories
 - key: playlists
   label: Плейлисты
+  source: categories
