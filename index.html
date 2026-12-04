@@ -42,7 +42,9 @@ layout: default
             {% assign picks = site[cat.source] | default: empty | sort: "date" | reverse %}
           {% endif %}
           {% for post in picks %}
-          {% assign pc = post.cover | default: post.photo | default: '' | strip | remove_first: '/' %}
+          {% assign pc = post.cover | default: post.photo | default: '' | strip %}
+          {% assign pc_head = pc | slice: 0, 1 %}
+          {% if pc_head == '/' %}{% assign pc = pc | remove_first: '/' %}{% endif %}
           <a class="pulse-card" href="{{ site.baseurl }}{{ post.url }}">
             {% if pc != '' %}
               <img src="{{ site.baseurl }}/{{ pc }}" alt="{{ post.title }}" loading="lazy">
@@ -76,7 +78,9 @@ layout: default
           <div class="latest-releases">
             {% assign recent = site.albums | default: empty | sort: "date" | reverse %}
             {% for album in recent limit: 9 %}
-            {% assign ac = album.cover | default: album.photo | default: '' | strip | remove_first: '/' %}
+            {% assign ac = album.cover | default: album.photo | default: '' | strip %}
+            {% assign ac_head = ac | slice: 0, 1 %}
+            {% if ac_head == '/' %}{% assign ac = ac | remove_first: '/' %}{% endif %}
             <a class="lr-card" href="{{ site.baseurl }}{{ album.url }}"
                data-album="{{ album.name | replace: '.md', '' }}">
               <span class="lr-cover">
