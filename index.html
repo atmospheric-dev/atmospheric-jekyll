@@ -29,24 +29,31 @@ layout: default
       Сообщество и блог о тяжёлой и тёмной музыке: блэк-метал, сладж,
       пост- и дум-метал, дарк-фолк, дарк-эмбиент, данжен-синт и близкие жанры.
     </p>
-        <div class="pulse" id="pulse">
+
+    <div class="pulse" id="pulse">
       <p class="pulse-label" id="pulse-label">Рецензии</p>
 
       <div class="pulse-stage">
         {% for cat in site.data.pulse %}
         <div class="pulse-slide{% if forloop.first %} is-active{% endif %}" data-cat="{{ cat.key }}">
           {% if cat.source == 'albums' %}
-            {% assign picks = site.albums %}
+            {% assign picks = site.albums | sort: "date" | reverse %}
           {% else %}
             {% assign picks = site.categories[cat.key] %}
           {% endif %}
           {% for post in picks %}
-          <a class="pulse-card" href="{{ site.baseurl }}{{ post.url }}" data-idx="{{ forloop.index0 }}">
+          <a class="pulse-card" href="{{ site.baseurl }}{{ post.url }}">
             {% if post.cover %}<img src="{{ site.baseurl }}/{{ post.cover }}" alt="{{ post.title }}" loading="lazy">{% endif %}
             <span class="pulse-title">{{ post.title }}</span>
           </a>
           {% endfor %}
         </div>
+        {% endfor %}
+      </div>
+
+      <div class="pulse-dots">
+        {% for cat in site.data.pulse %}
+        <button type="button" class="pulse-dot{% if forloop.first %} is-active{% endif %}" data-i="{{ forloop.index0 }}" aria-label="{{ cat.label }}"></button>
         {% endfor %}
       </div>
     </div>
@@ -467,12 +474,13 @@ layout: default
   var i = 0, timer = null;
 
   function show(n){
-    i = n % slides.length;
+    i = ((n % slides.length) + slides.length) % slides.length;
     for(var k=0;k<slides.length;k++){
-      slides[k].classList.toggle('is-active', k===i);
-      dots[k].classList.toggle('is-active', k===i);
+      var on = (k === i);
+      slides[k].classList.toggle('is-active', on);
+      if(dots[k]) dots[k].classList.toggle('is-active', on);
     }
-    label.textContent = labels[i];
+    if(label) label.textContent = labels[i] || '';
   }
 
   function start(){
@@ -487,6 +495,7 @@ layout: default
     });
   }
 
+  show(0);
   start();
 })();
 </script>
