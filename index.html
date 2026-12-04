@@ -39,7 +39,7 @@ layout: default
           {% if cat.source == 'albums' %}
             {% assign picks = site.albums | sort: "date" | reverse %}
           {% else %}
-            {% assign picks = site.categories[cat.key] %}
+            {% assign picks = site.posts | where: "layout", cat.key %}
           {% endif %}
           {% for post in picks %}
           <a class="pulse-card" href="{{ site.baseurl }}{{ post.url }}">
