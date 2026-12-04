@@ -1,0 +1,12 @@
+- key: reviews
+  label: Рецензии
+- key: concerts
+  label: Заметки с концертов
+- key: interviews
+  label: Интервью
+- key: articles
+  label: Статьи
+- key: retrospectives
+  label: Ретроспектива
+- key: playlists
+  label: Плейлисты
