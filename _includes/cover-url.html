@@ -1,9 +1,10 @@
 {%- assign _c = include.item.cover | default: include.item.photo | default: '' | strip -%}
+{%- assign _head = _c | slice: 0, 1 -%}
 {%- if _c == '' -%}
   {%- assign cover_src = '' -%}
 {%- elsif _c contains '://' -%}
   {%- assign cover_src = _c -%}
-{%- elsif _c starts_with '/' -%}
+{%- elsif _head == '/' -%}
   {%- assign cover_src = site.baseurl | append: _c -%}
 {%- else -%}
   {%- assign cover_src = site.baseurl | append: '/' | append: _c -%}
