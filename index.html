@@ -37,9 +37,9 @@ layout: default
         {% for cat in site.data.pulse %}
         <div class="pulse-slide{% if forloop.first %} is-active{% endif %}" data-cat="{{ cat.key }}">
           {% if cat.source == 'albums' %}
-            {% assign picks = site.albums | sort: "date" | reverse %}
+            {% assign picks = site.albums | default: empty | sort: "date" | reverse %}
           {% else %}
-            {% assign picks = site[cat.source] | sort: "date" | reverse %}
+            {% assign picks = site[cat.source] | default: empty | sort: "date" | reverse %}
           {% endif %}
           {% for post in picks %}
           {% assign img = post.cover | default: post.photo %}
@@ -74,7 +74,7 @@ layout: default
           <h2>Рецензии</h2>
 
           <div class="latest-releases">
-            {% assign recent = site.albums | sort: "date" | reverse %}
+            {% assign recent = site.albums | default: empty | sort: "date" | reverse %}
             {% for album in recent limit: 9 %}
             <a class="lr-card" href="{{ site.baseurl }}{{ album.url }}"
                data-album="{{ album.name | replace: '.md', '' }}">
