@@ -7,7 +7,7 @@ date: 2026-11-20
 country: Германия
 label: AOP Records
 genres:
-  - depressive
+  - depressive black-metal
   - black metal
 cover: covers/bonjour-tristesse.jpg
 bandcamp_id: "1134782024"
