@@ -7,7 +7,8 @@ date: 2026-12-06
 country: Великобритания
 label: Vendetta Records
 genres:
-  - atmospheric-black-metal
+  - atmospheric black-metal
+  - black-metal
   - epic-metal
 cover: covers/oakenthrone-ad-silvam.jpg
 bandcamp_id: "730370801"
