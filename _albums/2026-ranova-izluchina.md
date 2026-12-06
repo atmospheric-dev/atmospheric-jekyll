@@ -7,7 +7,8 @@ date: 2026-11-03
 country: Россия
 label: Reflection Nebula
 genres:
-  - post-black metal
+  - post metal
+  - black metal
   - atmospheric black-metal
 cover: covers/ranova.jpg
 bandcamp_id: "877051366"
