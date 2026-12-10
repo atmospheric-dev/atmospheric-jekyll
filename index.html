@@ -1,14 +1,23 @@
 ---
 layout: default
 ---
-<header>
-  <div class="wrap">
-    <div class="head-top">
-       <a class="logo-link" href="{{ site.baseurl }}/">
-    <img class="logo" src="{{ site.baseurl }}/logo.png" alt="Atmospheric — на главную">
-  </a>
+<header class="hero">
+  <div class="wrap hero-grid">
 
-      <div class="head-socials">
+    <div class="hero-intro">
+      <img class="hero-logo" src="{{ site.baseurl }}/logo.png" alt="Atmospheric">
+      <p class="hero-kicker">Сообщество · Блог · Zine</p>
+      <h1>Atmospheric</h1>
+      <p class="hero-lede">
+        Сообщество и блог о тяжёлой и тёмной музыке: блэк-метал, сладж,
+        пост- и дум-метал, дарк-фолк, дарк-эмбиент, данжен-синт и близкие жанры.
+      </p>
+      <div class="hero-nav">
+        <a href="{{ site.baseurl }}/releases.html">Читать рецензии</a>
+        <a href="{{ site.baseurl }}/interviews.html">Интервью</a>
+      </div>
+
+      <div class="hero-socials">
         <a href="https://t.me/atmospheric_zine" target="_blank" rel="noopener" title="Telegram" aria-label="Telegram">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.8 4.3L18.6 19c-.2 1.1-.9 1.4-1.8.9l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.4-5 9.1-8.2c.4-.3-.1-.5-.6-.2L6.2 13.1 1.4 11.6c-1-.3-1-1 .2-1.5L20.4 3c.9-.3 1.6.2 1.4 1.3z"/></svg>
         </a>
@@ -23,45 +32,20 @@ layout: default
       </div>
     </div>
 
-    <p class="kicker">сообщество · блог · zine</p>
-    <h1>Atmospheric</h1>
-    <p class="lead">
-      Сообщество и блог о тяжёлой и тёмной музыке: блэк-метал, сладж,
-      пост- и дум-метал, дарк-фолк, дарк-эмбиент, данжен-синт и близкие жанры.
-    </p>
-
-    <div class="pulse" id="pulse">
-      <p class="pulse-label" id="pulse-label">Рецензии</p>
-
-      <div class="pulse-stage">
-        {% for cat in site.data.pulse %}
-        <div class="pulse-slide{% if forloop.first %} is-active{% endif %}" data-cat="{{ cat.key }}">
-          {% if cat.source == 'albums' %}
-            {% assign picks = site.albums | default: empty | sort: "date" | reverse %}
-          {% else %}
-            {% assign picks = site[cat.source] | default: empty | sort: "date" | reverse %}
-          {% endif %}
-          {% for post in picks %}
-          {% assign pc = post.cover | default: post.photo | default: '' | strip %}
-          {% assign pc_head = pc | slice: 0, 1 %}
-          {% if pc_head == '/' %}{% assign pc = pc | remove_first: '/' %}{% endif %}
-          <a class="pulse-card" href="{{ site.baseurl }}{{ post.url }}">
-            {% if pc != '' %}
-              <img src="{{ site.baseurl }}/{{ pc }}" alt="{{ post.title }}" loading="lazy">
-            {% endif %}
-            <span class="pulse-title">{{ post.title }}</span>
-          </a>
-          {% endfor %}
-        </div>
-        {% endfor %}
+    <div class="hero-carousel" id="hero-carousel">
+      <a class="hero-rubric" id="hero-rubric-link" href="{{ site.baseurl }}/releases.html">
+        <span class="hero-rubric-text" id="hero-rubric">Рецензии</span>
+      </a>
+      <div class="hero-shots">
+        <a class="hero-shot" href="{{ site.baseurl }}/releases.html"><img src="{{ site.baseurl }}/logo.png" alt="" loading="lazy"></a>
+        <a class="hero-shot" href="{{ site.baseurl }}/releases.html"><img src="{{ site.baseurl }}/logo.png" alt="" loading="lazy"></a>
+        <a class="hero-shot" href="{{ site.baseurl }}/releases.html"><img src="{{ site.baseurl }}/logo.png" alt="" loading="lazy"></a>
       </div>
-
-      <div class="pulse-dots">
-        {% for cat in site.data.pulse %}
-        <button type="button" class="pulse-dot{% if forloop.first %} is-active{% endif %}" data-i="{{ forloop.index0 }}" aria-label="{{ cat.label }}"></button>
-        {% endfor %}
-      </div>
+      <p class="hero-cap" id="hero-cap"></p>
+      <div class="hero-progress"><span id="hero-progress"></span></div>
+      <p class="hero-note">Наведите — прокрутка встанет</p>
     </div>
+
   </div>
 </header>
 
@@ -458,55 +442,120 @@ layout: default
 
 <script>
 (function(){
-  var slides = document.querySelectorAll('.pulse-slide');
-  var dots   = document.querySelectorAll('.pulse-dot');
-  var label  = document.getElementById('pulse-label');
-  var labels = {{ site.data.pulse | map: 'label' | jsonify }};
-  if(!slides.length) return;
+  var box = document.getElementById('hero-carousel');
+  if(!box) return;
+
+  var rubricEl = document.getElementById('hero-rubric');
+  var rubricLink = document.getElementById('hero-rubric-link');
+  var capEl = document.getElementById('hero-cap');
+  var progressEl = document.getElementById('hero-progress');
+  var shots = box.querySelectorAll('.hero-shot');
+  if(!shots.length) return;
+
+  var BASE = '{{ site.baseurl }}';
+  var FALLBACK = BASE + '/logo.png';
+  var INTERVAL = 5500;
+  var groups = [];
+  var idx = 0;
+  var timer = null;
+  var paused = false;
+
+  function coverUrl(c){
+    if(!c) return FALLBACK;
+    return /^https?:/i.test(c) ? c : BASE + '/' + String(c).replace(/^\//, '');
+  }
 
   function shuffle(a){
-    for(var i=a.length-1;i>0;i--){
-      var j=Math.floor(Math.random()*(i+1));
-      var t=a[i]; a[i]=a[j]; a[j]=t;
+    for(var i = a.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
     }
     return a;
   }
 
-  // в каждом слайде показываем три случайные карточки, лишние прячем
-  for(var s=0;s<slides.length;s++){
-    var cards = shuffle(Array.prototype.slice.call(slides[s].querySelectorAll('.pulse-card')));
-    for(var c=0;c<cards.length;c++){
-      cards[c].style.display = c < 3 ? '' : 'none';
+  function render(){
+    var g = groups[idx];
+    if(!g) return;
+
+    var href = BASE + (g.url || '/releases.html');
+    rubricEl.textContent = g.name;
+    rubricLink.href = href;
+
+    var picks = shuffle(g.items.slice()).slice(0, shots.length);
+    for(var i = 0; i < shots.length; i++){
+      var shot = shots[i];
+      var item = picks[i];
+      if(item){
+        shot.href = BASE + item.url;
+        var img = shot.querySelector('img');
+        img.src = coverUrl(item.cover);
+        img.alt = [item.subtitle, item.title].filter(Boolean).join(' — ');
+        img.hidden = false;
+      } else {
+        shot.href = href;
+        shot.querySelector('img').hidden = true;
+      }
     }
-    // если карточек меньше трёх — слот останется пустым, это нормально
+
+    var first = picks[0];
+    capEl.textContent = first
+      ? [first.subtitle, first.title].filter(Boolean).join(' — ')
+      : '';
   }
 
-  var i = 0, timer = null;
-
-  function show(n){
-    i = ((n % slides.length) + slides.length) % slides.length;
-    for(var k=0;k<slides.length;k++){
-      var on = (k === i);
-      slides[k].classList.toggle('is-active', on);
-      if(dots[k]) dots[k].classList.toggle('is-active', on);
-    }
-    if(label) label.textContent = labels[i] || '';
+  function tick(){
+    idx = (idx + 1) % groups.length;
+    render();
   }
 
   function start(){
-    stop();
-    timer = setInterval(function(){ show(i+1); }, 5000);
-  }
-  function stop(){ if(timer){ clearInterval(timer); timer = null; } }
-
-  for(var k=0;k<dots.length;k++){
-    dots[k].addEventListener('click', function(){
-      show(parseInt(this.dataset.i,10)); start();
+    if(timer || paused || groups.length < 2) return;
+    timer = setTimeout(function loop(){
+      timer = null;
+      tick();
+      if(!paused) start();
+    }, INTERVAL);
+    progressEl.style.transition = 'none';
+    progressEl.style.width = '0%';
+    requestAnimationFrame(function(){
+      requestAnimationFrame(function(){
+        progressEl.style.transition = 'width ' + INTERVAL + 'ms linear';
+        progressEl.style.width = '100%';
+      });
     });
   }
 
-  show(0);
-  start();
+  function stop(){
+    if(timer){ clearTimeout(timer); timer = null; }
+    progressEl.style.transition = 'none';
+    progressEl.style.width = '0%';
+  }
+
+  box.addEventListener('mouseenter', function(){ paused = true; stop(); });
+  box.addEventListener('mouseleave', function(){ paused = false; start(); });
+
+  fetch(BASE + '/search.json')
+    .then(function(r){ return r.json(); })
+    .then(function(list){
+      var map = {};
+      (list || []).forEach(function(item){
+        if(!item || !item.rubric || !item.url) return;
+        var g = map[item.rubric] || (map[item.rubric] = {
+          name: item.rubric,
+          url: item.rubric_url || '/releases.html',
+          items: []
+        });
+        g.items.push(item);
+      });
+      groups = Object.keys(map).map(function(k){ return map[k]; })
+        .filter(function(g){ return g.items.length; });
+
+      if(!groups.length) return;
+      idx = 0;
+      render();
+      start();
+    })
+    .catch(function(){});
 })();
 </script>
   
