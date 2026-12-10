@@ -8,7 +8,7 @@ module Atmospheric
     def generate(site)
       albums = (site.collections["albums"]&.docs || []).sort do |a, b|
         cmp = (b.data["date"] || b.date).to_s <=> (a.data["date"] || a.date).to_s
-        cmp = b.name <=> a.name if cmp.zero?
+        cmp = b.relative_path <=> a.relative_path if cmp.zero?
         cmp
       end
       total = (albums.size.to_f / PER_PAGE).ceil
