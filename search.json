@@ -8,6 +8,7 @@ layout: null
 {
   "type": "release",
   "rubric": "Обзоры релизов",
+  "rubric_url": "/releases.html",
   "title": {{ a.title | jsonify }},
   "subtitle": {{ a.artist | jsonify }},
   "artist": {{ a.artist | jsonify }},
@@ -25,8 +26,10 @@ layout: null
 ,{
   "type": "interview",
   "rubric": "Интервью",
+  "rubric_url": "/interviews.html",
   "title": {{ p.title | jsonify }},
   "subtitle": {{ p.guests | default: "" | jsonify }},
+  "cover": {{ p.photo | default: "" | jsonify }},
   "url": {{ p.url | relative_url | jsonify }},
   "year": {{ p.date | date: "%Y" | jsonify }},
   {% if p.published %}"date": {{ p.published | date: "%Y-%m-%d" | jsonify }}{% else %}"date": {{ p.date | date: "%Y-%m-%d" | jsonify }}{% endif %},
@@ -39,8 +42,10 @@ layout: null
 ,{
   "type": "note",
   "rubric": "Заметки с концертов",
+  "rubric_url": "/notes.html",
   "title": {{ p.title | jsonify }},
   "subtitle": {{ p.artist | default: "" | jsonify }},
+  "cover": {{ p.photo | default: "" | jsonify }},
   "url": {{ p.url | relative_url | jsonify }},
   "year": {{ p.date | date: "%Y" | jsonify }},
   "date": {{ p.date | date: "%Y-%m-%d" | jsonify }},
@@ -53,8 +58,10 @@ layout: null
 ,{
   "type": "article",
   "rubric": "Статьи",
+  "rubric_url": "/articles.html",
   "title": {{ p.title | jsonify }},
   "subtitle": "",
+  "cover": {{ p.photo | default: "" | jsonify }},
   "url": {{ p.url | relative_url | jsonify }},
   "year": {{ p.date | date: "%Y" | jsonify }},
   {% if p.published %}"date": {{ p.published | date: "%Y-%m-%d" | jsonify }}{% else %}"date": {{ p.date | date: "%Y-%m-%d" | jsonify }}{% endif %},
@@ -67,8 +74,10 @@ layout: null
 ,{
   "type": "retro",
   "rubric": "Ретроспектива",
+  "rubric_url": "/retrospectives.html",
   "title": {{ p.title | jsonify }},
   "subtitle": {{ p.artist | default: "" | jsonify }},
+  "cover": {{ p.cover | default: "" | jsonify }},
   "url": {{ p.url | relative_url | jsonify }},
   "year": {{ p.date | date: "%Y" | jsonify }},
   "date": {{ p.date | date: "%Y-%m-%d" | jsonify }},
@@ -81,8 +90,10 @@ layout: null
 ,{
   "type": "place",
   "rubric": "Атмосферные места",
+  "rubric_url": "/places.html",
   "title": {{ p.title | jsonify }},
   "subtitle": {{ p.region | default: "" | jsonify }},
+  "cover": {{ p.cover | default: "" | jsonify }},
   "url": {{ p.url | relative_url | jsonify }},
   "year": {{ p.date | date: "%Y" | jsonify }},
   "date": {{ p.date | date: "%Y-%m-%d" | jsonify }},
