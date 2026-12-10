@@ -5571,6 +5571,7 @@ body.modal-open{
   border-top:1px solid var(--line);
 }
 .diary-page{
+  display:inline-flex;align-items:center;justify-content:center;
   min-width:34px;height:34px;padding:0 8px;
   border:1px solid var(--line);background:none;
   color:var(--text-dim);
@@ -5578,6 +5579,10 @@ body.modal-open{
   letter-spacing:.06em;cursor:pointer;
   transition:border-color .2s,color .2s,background .2s;
 }
+/* Пагинация обзоров: номера страниц — ссылки */
+.releases-pager{margin:0 0 72px;}
+a.diary-page{text-decoration:none;}
+a.diary-page:hover{opacity:1;}
 .diary-page:hover{border-color:var(--accent);color:var(--accent);}
 .diary-page.is-active{
   border-color:var(--accent);background:var(--accent);color:var(--bg);
