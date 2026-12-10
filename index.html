@@ -12,11 +12,6 @@ layout: default
         Сообщество и блог о тяжёлой и тёмной музыке: блэк-метал, сладж,
         пост- и дум-метал, дарк-фолк, дарк-эмбиент, данжен-синт и близкие жанры.
       </p>
-      <div class="hero-nav">
-        <a href="{{ site.baseurl }}/releases.html">Читать рецензии</a>
-        <a href="{{ site.baseurl }}/interviews.html">Интервью</a>
-      </div>
-
       <div class="hero-socials">
         <a href="https://t.me/atmospheric_zine" target="_blank" rel="noopener" title="Telegram" aria-label="Telegram">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.8 4.3L18.6 19c-.2 1.1-.9 1.4-1.8.9l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.4-5 9.1-8.2c.4-.3-.1-.5-.6-.2L6.2 13.1 1.4 11.6c-1-.3-1-1 .2-1.5L20.4 3c.9-.3 1.6.2 1.4 1.3z"/></svg>
@@ -37,13 +32,21 @@ layout: default
         <span class="hero-rubric-text" id="hero-rubric">Рецензии</span>
       </a>
       <div class="hero-shots">
-        <a class="hero-shot" href="{{ site.baseurl }}/releases.html"><img src="{{ site.baseurl }}/logo.png" alt="" loading="lazy"></a>
-        <a class="hero-shot" href="{{ site.baseurl }}/releases.html"><img src="{{ site.baseurl }}/logo.png" alt="" loading="lazy"></a>
-        <a class="hero-shot" href="{{ site.baseurl }}/releases.html"><img src="{{ site.baseurl }}/logo.png" alt="" loading="lazy"></a>
+        <a class="hero-shot" href="{{ site.baseurl }}/releases.html">
+          <img src="{{ site.baseurl }}/logo.png" alt="" loading="lazy">
+          <span class="hero-shot-cap"></span>
+        </a>
+        <a class="hero-shot" href="{{ site.baseurl }}/releases.html">
+          <img src="{{ site.baseurl }}/logo.png" alt="" loading="lazy">
+          <span class="hero-shot-cap"></span>
+        </a>
+        <a class="hero-shot" href="{{ site.baseurl }}/releases.html">
+          <img src="{{ site.baseurl }}/logo.png" alt="" loading="lazy">
+          <span class="hero-shot-cap"></span>
+        </a>
       </div>
-      <p class="hero-cap" id="hero-cap"></p>
       <div class="hero-progress"><span id="hero-progress"></span></div>
-      <p class="hero-note">Наведите — прокрутка встанет</p>
+      <div class="hero-dots" id="hero-dots" role="tablist" aria-label="Рубрики"></div>
     </div>
 
   </div>
@@ -447,8 +450,8 @@ layout: default
 
   var rubricEl = document.getElementById('hero-rubric');
   var rubricLink = document.getElementById('hero-rubric-link');
-  var capEl = document.getElementById('hero-cap');
   var progressEl = document.getElementById('hero-progress');
+  var dotsEl = document.getElementById('hero-dots');
   var shots = box.querySelectorAll('.hero-shot');
   if(!shots.length) return;
 
@@ -473,6 +476,34 @@ layout: default
     return a;
   }
 
+  function buildDots(){
+    if(!dotsEl) return;
+    dotsEl.innerHTML = '';
+    groups.forEach(function(g, i){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'hero-dot' + (i === 0 ? ' is-active' : '');
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-label', g.name);
+      b.title = g.name;
+      b.addEventListener('click', function(){
+        idx = i;
+        render();
+        stop();
+        start();
+      });
+      dotsEl.appendChild(b);
+    });
+  }
+
+  function syncDots(){
+    if(!dotsEl) return;
+    var dots = dotsEl.querySelectorAll('.hero-dot');
+    for(var i = 0; i < dots.length; i++){
+      dots[i].classList.toggle('is-active', i === idx);
+    }
+  }
+
   function render(){
     var g = groups[idx];
     if(!g) return;
@@ -485,22 +516,25 @@ layout: default
     for(var i = 0; i < shots.length; i++){
       var shot = shots[i];
       var item = picks[i];
+      var cap = shot.querySelector('.hero-shot-cap');
+      var img = shot.querySelector('img');
       if(item){
         shot.href = BASE + item.url;
-        var img = shot.querySelector('img');
         img.src = coverUrl(item.cover);
         img.alt = [item.subtitle, item.title].filter(Boolean).join(' — ');
         img.hidden = false;
+        if(cap){
+          cap.textContent = [item.subtitle, item.title].filter(Boolean).join(' — ');
+          cap.hidden = false;
+        }
       } else {
         shot.href = href;
-        shot.querySelector('img').hidden = true;
+        img.hidden = true;
+        if(cap){ cap.hidden = true; cap.textContent = ''; }
       }
     }
 
-    var first = picks[0];
-    capEl.textContent = first
-      ? [first.subtitle, first.title].filter(Boolean).join(' — ')
-      : '';
+    syncDots();
   }
 
   function tick(){
@@ -552,6 +586,7 @@ layout: default
 
       if(!groups.length) return;
       idx = 0;
+      buildDots();
       render();
       start();
     })
