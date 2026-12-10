@@ -12,7 +12,7 @@ layout: default
   <div class="releases">
 
     {% for album in page.items %}
-    <div class="release" data-album="{{ album.name | replace: '.md', '' }}">
+    <div class="release" data-album="{{ album.basename | replace: '.md', '' | replace: '.html', '' }}">
       <a href="{{ site.baseurl }}{{ album.url }}">
         <span class="release-badge" hidden></span>
         <img class="release-cover" src="{{ site.baseurl }}/{{ album.cover }}" alt="{{ album.artist }} — {{ album.title }}">
