@@ -376,7 +376,7 @@ layout: default
           headers: {
             'Content-Type': 'application/json',
             'apikey': SB_KEY,
-            'Authorization': 'Bearer ' + s.data.session.token
+            'Authorization': 'Bearer ' + s.data.session.access_token
           },
           body: JSON.stringify({ p_album: ALBUM, p_body: body })
         }).then(function (r) { return r.json(); });
