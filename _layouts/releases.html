@@ -1,0 +1,46 @@
+---
+layout: default
+---
+<div class="page-head">
+  <div class="wrap">
+    <h1>{{ page.title }}</h1>
+    <p>{{ page.description }}{% if page.page_num > 1 %} Страница {{ page.page_num }}.{% endif %}</p>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="releases">
+
+    {% for album in page.items %}
+    <div class="release" data-album="{{ album.name | replace: '.md', '' }}">
+      <a href="{{ site.baseurl }}{{ album.url }}">
+        <span class="release-badge" hidden></span>
+        <img class="release-cover" src="{{ site.baseurl }}/{{ album.cover }}" alt="{{ album.artist }} — {{ album.title }}">
+      </a>
+      <h3><a href="{{ site.baseurl }}{{ album.url }}">{{ album.artist }} — {{ album.title }} ({{ album.year }})</a></h3>
+      <p class="release-excerpt">{{ album.excerpt | strip_html | truncatewords: 40 }}</p>
+      <div class="release-tags">
+        {% for g in album.genre_links %}
+        <a href="{{ site.baseurl }}{{ g.url }}">{{ g.name }}</a>
+        {% endfor %}
+        {% if album.label_url %}
+        <a href="{{ site.baseurl }}{{ album.label_url }}">{{ album.label }}</a>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+
+  </div>
+
+  {% if page.total_pages > 1 %}
+  <nav class="diary-pager releases-pager" aria-label="Страницы">
+    {% for i in (1..page.total_pages) %}
+    {% if i == 1 %}
+    <a class="diary-page{% if i == page.page_num %} is-active{% endif %}" href="{{ site.baseurl }}/releases.html">{{ i }}</a>
+    {% else %}
+    <a class="diary-page{% if i == page.page_num %} is-active{% endif %}" href="{{ site.baseurl }}/releases/page{{ i }}.html">{{ i }}</a>
+    {% endif %}
+    {% endfor %}
+  </nav>
+  {% endif %}
+</div>
