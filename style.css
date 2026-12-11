@@ -7408,3 +7408,5 @@ header .pulse{
   border-color: #b08e5a;
   color: #fff;
 }
+
+.u-sound-today:empty { display: none; }
