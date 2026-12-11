@@ -1287,7 +1287,7 @@ permalink: /u.html
     return rows.filter(function(r){ return r.score >= 0.9; }).slice(0, count || 4);
   }
 
-  function showSound(id){
+    function showSound(id){
     var root = document.getElementById('u-sound');
     if(!root) return;
 
@@ -1296,6 +1296,16 @@ permalink: /u.html
       return;
     }
     root.hidden = false;
+
+    var btnGeneral = document.getElementById('u-sound-general');
+    var btnDaily   = document.getElementById('u-sound-daily');
+
+    if(btnGeneral){
+      btnGeneral.onclick = function(){ startTest('general'); };
+    }
+    if(btnDaily){
+      btnDaily.onclick = function(){ startTest('daily'); };
+    }
 
     sb.from('sound_tests')
       .select('weight,melancholy,chaos,ritual,archetype')
@@ -1340,6 +1350,10 @@ permalink: /u.html
       box.innerHTML = '<p class="profile-fav is-empty">Не удалось загрузить список.</p>';
       head.hidden = false;
     });
+  }
+
+  function startTest(mode){
+    if(window.console) console.log('тест:', mode);
   }
   
 })();
