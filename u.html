@@ -1341,7 +1341,7 @@ permalink: /u.html
       found.forEach(function(r){
         var a = document.createElement('a');
         a.className = 'u-sound-rec';
-        a.href = base + '/releases.html#' + r.key;
+        a.href = base + '/albums/' + r.key + '.html';
         a.textContent = r.key.replace(/^\d{4}-/, '').replace(/-/g, ' ');
         box.appendChild(a);
       });
