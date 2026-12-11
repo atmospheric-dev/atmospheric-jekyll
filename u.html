@@ -1288,7 +1288,7 @@ permalink: /u.html
     return rows.filter(function(r){ return r.score >= 0.9; }).slice(0, count || 4);
   }
 
-    function showSound(id){
+  function showSound(id){
     var root = document.getElementById('u-sound');
     if(!root) return;
 
@@ -1353,7 +1353,8 @@ permalink: /u.html
     });
   }
 
-    var SOUND_QUESTIONS = [
+  /* вопросы общего теста — про постоянный вкус */
+  var SOUND_QUESTIONS = [
     { q: 'Как звучит тяжёлая гитара, которая нравится?',
       a: ['Сдавливает, как стена', 'Гудит и раскачивается',
           'Рвётся вперёд', 'Тянется и обволакивает'] },
@@ -1373,20 +1374,38 @@ permalink: /u.html
           'Что-то тихое и мрачное', 'Что-то бесконечное и ритуальное'] }
   ];
 
-  var NUMBERS = { 0: 'первый', 1: 'второй', 2: 'третий', 3: 'четвёртый', 4: 'пятый', 5: 'шестой' };
-  var PAIRS = [[0, 2], [1, 4], [2, 3], [3, 5]];
+  /* вопросы дневного теста — про сегодняшнее состояние, не про вкус */
+  var DAILY_QUESTIONS = [
+    { q: 'Как прошёл сегодняшний день?',
+      a: ['Выжал до предела', 'Тянется медленно и вязко',
+          'Дёрганый, не собрать', 'Тихий и пустой'] },
+    { q: 'Чего хочется от музыки прямо сейчас?',
+      a: ['Чтобы сдавило и отпустило', 'Чтобы никуда не спешила',
+          'Чтобы сорвало с места', 'Чтобы унесло и не отпускало'] },
+    { q: 'Что сейчас в теле?',
+      a: ['Тяжесть в плечах', 'Усталость',
+          'Беспокойство', 'Оцепенение'] },
+    { q: 'Что сейчас внутри громче?',
+      a: ['Злость', 'Печаль', 'Тревога', 'Пустота'] },
+    { q: 'Какое сейчас время суток?',
+      a: ['Утро', 'День', 'Вечер', 'Ночь'] },
+    { q: 'Что включите, если выбор будет прямо сейчас?',
+      a: ['Что-то плотное и медленное', 'Что-то меланхоличное',
+          'Что-то быстрое и злое', 'Что-то долгое и обволакивающее'] }
+  ];
+
   var WEIGHT_NAMES = ['Вес', 'Меланхолия', 'Хаос', 'Ритуальность'];
 
-  var soundState = { mode: 'general', step: 0, sum: [0, 0, 0, 0] };
+  var soundState = { mode: 'general', step: 0, sum: [0, 0, 0, 0], list: SOUND_QUESTIONS };
 
   function startTest(mode){
-    soundState = { mode: mode, step: 0, sum: [0, 0, 0, 0] };
+    var list = mode === 'daily' ? DAILY_QUESTIONS : SOUND_QUESTIONS;
 
-    var box = document.getElementById('u-sound-recs');
+    soundState = { mode: mode, step: 0, sum: [0, 0, 0, 0], list: list };
+
+    var box  = document.getElementById('u-sound-recs');
     var head = document.getElementById('u-sound-rec-title');
-    var arch = document.getElementById('u-sound-archetype');
 
-    if(arch) arch.textContent = '';
     var todayEl = document.getElementById('u-sound-today');
     if(todayEl) todayEl.textContent = '';
     if(head) head.hidden = true;
@@ -1401,12 +1420,12 @@ permalink: /u.html
 
     var s = soundState;
 
-    if(s.step >= SOUND_QUESTIONS.length){
+    if(s.step >= s.list.length){
       finishTest();
       return;
     }
 
-    var item = SOUND_QUESTIONS[s.step];
+    var item = s.list[s.step];
     box.innerHTML = '';
 
     var wrap = document.createElement('div');
@@ -1414,7 +1433,7 @@ permalink: /u.html
 
     var num = document.createElement('p');
     num.className = 'u-sound-q-num';
-    num.textContent = 'Вопрос ' + (s.step + 1) + ' из ' + SOUND_QUESTIONS.length;
+    num.textContent = 'Вопрос ' + (s.step + 1) + ' из ' + s.list.length;
 
     var text = document.createElement('p');
     text.className = 'u-sound-q-text';
@@ -1437,7 +1456,7 @@ permalink: /u.html
 
   function answer(idx){
     var s = soundState;
-    var item = SOUND_QUESTIONS[s.step];
+    var item = s.list[s.step];
 
     if(item.a.length === 4){
       /* порядок вариантов — это и есть шкалы: вес, меланхолия, хаос, ритуальность */
@@ -1454,20 +1473,16 @@ permalink: /u.html
   function finishTest(){
     var sum = soundState.sum;
     var vector = sum.map(function(v){
-      return Math.max(1, Math.min(10, Math.round(v / SOUND_QUESTIONS.length)));
+      return Math.max(1, Math.min(10, Math.round(v / soundState.list.length)));
     });
 
-        if(soundState.mode === 'general'){
+    if(soundState.mode === 'general'){
       document.getElementById('u-sound-archetype').textContent =
         'Ваш архетип: ' + archetypeOf(vector);
+      saveGeneral(vector);
     } else {
       var today = document.getElementById('u-sound-today');
       if(today) today.textContent = 'Сегодня вам ближе: ' + archetypeOf(vector);
-    }
-
-    if(soundState.mode === 'general'){
-      saveGeneral(vector);
-    } else {
       renderRecs(vector);
     }
   }
