@@ -379,6 +379,7 @@ permalink: /u.html
         var p = res.data;
         render(p);
         showActions(p.id);
+        showSound(p.id);
         loadFrame(p.id);
         loadCollection(p.id);
         loadMedals(p.id);
@@ -1247,5 +1248,99 @@ permalink: /u.html
     }
   }
 
+  /* ================= ТЕСТЫ ЗВУЧАНИЯ ================= */
+
+  var SOUND_URL = base + '/sound-profiles.json';
+  var soundData = null;
+
+  function loadSoundData(){
+    if(soundData) return Promise.resolve(soundData);
+    return fetch(SOUND_URL).then(function(r){
+      if(!r.ok) throw new Error('sound-profiles');
+      return r.json();
+    }).then(function(d){
+      soundData = d;
+      return d;
+    });
+  }
+
+  /* косинусное сходство векторов [вес, меланхолия, хаос, ритуальность] */
+  function similarity(a, b){
+    var dot = 0, la = 0, lb = 0;
+    for(var i = 0; i < 4; i++){
+      var x = Number(a[i]) || 0;
+      var y = Number(b[i]) || 0;
+      dot += x * y;
+      la  += x * x;
+      lb  += y * y;
+    }
+    if(!la || !lb) return 0;
+    return dot / (Math.sqrt(la) * Math.sqrt(lb));
+  }
+
+  function closest(vector, count){
+    var rows = [];
+    Object.keys(soundData || {}).forEach(function(key){
+      rows.push({ key: key, score: similarity(vector, soundData[key]) });
+    });
+    rows.sort(function(a, b){ return b.score - a.score; });
+    return rows.filter(function(r){ return r.score >= 0.9; }).slice(0, count || 4);
+  }
+
+  function showSound(id){
+    var root = document.getElementById('u-sound');
+    if(!root) return;
+
+    if(!isMine(id)){
+      root.hidden = true;
+      return;
+    }
+    root.hidden = false;
+
+    sb.from('sound_tests')
+      .select('weight,melancholy,chaos,ritual,archetype')
+      .eq('user_id', id)
+      .maybeSingle()
+      .then(function(res){
+        var t = res && res.data;
+        if(!t) return;
+        document.getElementById('u-sound-archetype').textContent =
+          t.archetype ? 'Ваш архетип: ' + t.archetype : '';
+        renderRecs([t.weight, t.melancholy, t.chaos, t.ritual]);
+      })
+      .catch(function(){});
+  }
+
+  function renderRecs(vector){
+    var box  = document.getElementById('u-sound-recs');
+    var head = document.getElementById('u-sound-rec-title');
+    if(!box) return;
+
+    box.innerHTML = '';
+
+    loadSoundData().then(function(){
+      var found = closest(vector, 4);
+
+      if(!found.length){
+        box.innerHTML = '<p class="profile-fav is-empty">Подходящих альбомов пока нет.</p>';
+        head.hidden = false;
+        return;
+      }
+
+      found.forEach(function(r){
+        var a = document.createElement('a');
+        a.className = 'u-sound-rec';
+        a.href = base + '/releases.html#' + r.key;
+        a.textContent = r.key.replace(/^\d{4}-/, '').replace(/-/g, ' ');
+        box.appendChild(a);
+      });
+
+      head.hidden = false;
+    }).catch(function(){
+      box.innerHTML = '<p class="profile-fav is-empty">Не удалось загрузить список.</p>';
+      head.hidden = false;
+    });
+  }
+  
 })();
 </script>
