@@ -1,6 +1,13 @@
 ---
 layout: default
 ---
+{%- comment -%}
+  Профиль звучания: ключ = имя файла рецензии без .md
+  Если записи нет, sound_profile = nil, и блок не выводится.
+{%- endcomment -%}
+{%- assign sp_key = page.path | split: "/" | last | split: "." | first -%}
+{%- assign sound_profile = site.data.sound_profiles[sp_key] -%}
+
 <article class="album">
   <div class="wrap">
     <h1 class="album-title">{{ page.artist }} — <span>{{ page.title }}</span></h1>
@@ -9,6 +16,34 @@ layout: default
     {% include rating.html %}
 
     {% include album-marks.html %}
+
+    {% if sound_profile %}
+    <section class="sound-profile" aria-label="Профиль звучания">
+      <p class="sound-profile-title">Профиль звучания{% if sound_profile.provisional %} <span class="sound-profile-mark">оценки предварительные</span>{% endif %}</p>
+      <ul class="sound-profile-list">
+        <li class="sound-profile-item">
+          <span class="sound-profile-label">Вес</span>
+          <span class="sound-profile-bar"><i style="width: {{ sound_profile.weight | times: 10 }}%"></i></span>
+          <span class="sound-profile-value">{{ sound_profile.weight }}</span>
+        </li>
+        <li class="sound-profile-item">
+          <span class="sound-profile-label">Меланхолия</span>
+          <span class="sound-profile-bar"><i style="width: {{ sound_profile.melancholy | times: 10 }}%"></i></span>
+          <span class="sound-profile-value">{{ sound_profile.melancholy }}</span>
+        </li>
+        <li class="sound-profile-item">
+          <span class="sound-profile-label">Хаос</span>
+          <span class="sound-profile-bar"><i style="width: {{ sound_profile.chaos | times: 10 }}%"></i></span>
+          <span class="sound-profile-value">{{ sound_profile.chaos }}</span>
+        </li>
+        <li class="sound-profile-item">
+          <span class="sound-profile-label">Ритуальность</span>
+          <span class="sound-profile-bar"><i style="width: {{ sound_profile.ritual | times: 10 }}%"></i></span>
+          <span class="sound-profile-value">{{ sound_profile.ritual }}</span>
+        </li>
+      </ul>
+    </section>
+    {% endif %}
 
     <div class="album-layout">
       <img class="album-cover" src="{{ site.baseurl }}/{{ page.cover }}" alt="{{ page.artist }} — {{ page.title }}">
