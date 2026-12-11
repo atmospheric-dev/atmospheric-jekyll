@@ -1,0 +1,103 @@
+# _data/sound_profiles.yml
+#
+# Профили звучания альбомов для механики рекомендаций.
+# Ключ = имя файла рецензии в _albums/ без расширения .md
+#
+# Шкалы (все от 1 до 10, целые числа):
+#   weight      — вес/гнёт: насколько плотно и тяжёло звучит, независимо от скорости
+#   melancholy  — меланхолия: тоска, уныние, эмоциональная температура
+#   chaos       — хаос: рваность структуры, смены темпа, непредсказуемость
+#   ritual      — ритуальность: обрядовость, повтор, фолк, гипнотическая статика
+#
+# ВАЖНО: эти числа не объективная истина, а субъективная разметка автора
+# для сравнения векторов. Совпадение близких векторов не гарантирует
+# совпадения вкуса слушателя.
+#
+# Если альбома здесь нет — страница работает как обычно, альбом просто
+# не участвует в подборках. Ничего не ломается.
+
+2026-bonjour-tristesse-disaster-triumphant:
+  weight: 10
+  melancholy: 10
+  chaos: 3
+  ritual: 4
+
+2026-saor-caledonia:
+  weight: 9
+  melancholy: 9
+  chaos: 3
+  ritual: 8
+
+2026-mgla-traitors-to-the-human-cause:
+  weight: 9
+  melancholy: 5
+  chaos: 6
+  ritual: 3
+
+2026-rosetta-temporal-lapse:
+  weight: 8
+  melancholy: 7
+  chaos: 5
+  ritual: 2
+
+2026-enterre-vivant-kurogoku:
+  weight: 8
+  melancholy: 9
+  chaos: 4
+  ritual: 6
+
+2026-somn-consecration:
+  weight: 8
+  melancholy: 6
+  chaos: 7
+  ritual: 3
+
+2026-ranova-izluchina:
+  weight: 6
+  melancholy: 10
+  chaos: 4
+  ritual: 6
+
+2026-cloudy-skies-bury-me-beneath-the-stars:
+  weight: 6
+  melancholy: 8
+  chaos: 6
+  ritual: 2
+
+2026-thy-catafalque-xiii-sarga-erdo:
+  weight: 5
+  melancholy: 5
+  chaos: 10
+  ritual: 4
+
+2024-ntesla-shest-solntsestoyanij:
+  weight: 5
+  melancholy: 5
+  chaos: 5
+  ritual: 3
+  provisional: true   # оценки предварительные: внешних рецензий нет
+
+2026-oakenthrone-ad-silvam:
+  weight: 4
+  melancholy: 8
+  chaos: 7
+  ritual: 4
+
+2026-olshanoe-kraevedenie:
+  weight: 4
+  melancholy: 9
+  chaos: 5
+  ritual: 4
+
+2026-gate-sigil:
+  weight: 3
+  melancholy: 4
+  chaos: 3
+  ritual: 5
+  provisional: true   # оценки предварительные
+
+2026-wayfarer-riders-of-the-setting-sun:
+  weight: 2
+  melancholy: 8
+  chaos: 2
+  ritual: 8
