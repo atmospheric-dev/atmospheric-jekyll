@@ -7,9 +7,15 @@ permalink: /diary.html
   <h1 class="album-title">Дневник прослушивания</h1>
   <p class="album-date">Отметки хранятся в этом браузере</p>
 
-  <p class="diary-back">
-    <a class="u-action" href="{{ site.baseurl }}/u.html">← В профиль</a>
-  </p>
+  <div class="diary-head">
+    <p class="diary-back">
+      <a class="u-action" href="{{ site.baseurl }}/u.html">← В профиль</a>
+    </p>
+    <button class="diary-profile-btn" type="button" id="diary-profile-btn">
+      <span class="diary-profile-btn-kicker">Тест</span>
+      <span class="diary-profile-btn-title">Ваш музыкальный профиль</span>
+    </button>
+  </div>
 
   <!-- сводка -->
   <div class="diary-stats">
@@ -48,7 +54,27 @@ permalink: /diary.html
   </p>
 </div>
 
+<!-- ===== МУЗЫКАЛЬНЫЙ ПРОФИЛЬ ===== -->
+<div class="sound-modal" id="sound-modal" hidden>
+  <div class="sound-box" role="dialog" aria-modal="true" aria-labelledby="sound-title">
+    <button class="sound-x" type="button" id="sound-close" aria-label="Закрыть">×</button>
+
+    <div class="sound-head">
+      <p class="sound-kicker">Музыкальный профиль</p>
+      <h2 class="sound-title" id="sound-title">Два способа услышать себя</h2>
+    </div>
+
+    <div class="sound-tabs" id="sound-tabs">
+      <button class="sound-tab is-on" type="button" data-mode="general">Архетип</button>
+      <button class="sound-tab" type="button" data-mode="daily">Под настроение</button>
+    </div>
+
+    <div class="sound-stage" id="sound-stage"></div>
+  </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="{{ site.baseurl }}/assets/js/sound-test.js"></script>
 <script>
 (function () {
   var BASE = 'https://ojqefhakkmwmztxplcqv.supabase.co';
@@ -345,10 +371,41 @@ permalink: /diary.html
     render();
   });
 
+  /* ---------- музыкальный профиль ---------- */
+
+  function initSoundProfile() {
+    var btn = document.getElementById('diary-profile-btn');
+    if (!btn || !window.SoundTest) return;
+
+    SoundTest.init({ base: '', sb: sb });
+
+    btn.addEventListener('click', function () {
+      SoundTest.open('general');
+    });
+
+    if (!sb) return;
+
+    sb.auth.getUser().then(function (u) {
+      var user = u && u.data && u.data.user;
+      if (user) SoundTest.restore(user.id);
+    }).catch(function () {});
+  }
+
   /* ---------- запуск ---------- */
 
-  var sb = window.supabase.createClient(BASE, KEY);
+  var sb = (window.supabase && typeof window.supabase.createClient === 'function')
+    ? window.supabase.createClient(BASE, KEY)
+    : null;
+
   window.__sb = sb;
+
+  if (!sb) {
+    initSoundProfile();
+    box.innerHTML = '<p class="my-empty">Не удалось подключиться к серверу. Обновите страницу.</p>';
+    return;
+  }
+
+  initSoundProfile();
 
   bindVisitor(sb).then(function () {
     loadDiary();
