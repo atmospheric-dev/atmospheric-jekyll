@@ -110,6 +110,7 @@ permalink: /u.html
       </div>
 
       <p class="u-sound-archetype" id="u-sound-archetype"></p>
+      <p class="u-sound-archetype u-sound-today" id="u-sound-today"></p>
 
       <h3 class="u-sound-rec-title" id="u-sound-rec-title" hidden>Вам может понравиться</h3>
       <div class="u-sound-recs" id="u-sound-recs"></div>
@@ -1386,6 +1387,8 @@ permalink: /u.html
     var arch = document.getElementById('u-sound-archetype');
 
     if(arch) arch.textContent = '';
+    var todayEl = document.getElementById('u-sound-today');
+    if(todayEl) todayEl.textContent = '';
     if(head) head.hidden = true;
     if(box) box.innerHTML = '';
 
@@ -1454,8 +1457,13 @@ permalink: /u.html
       return Math.max(1, Math.min(10, Math.round(v / SOUND_QUESTIONS.length)));
     });
 
-    document.getElementById('u-sound-archetype').textContent =
-      'Ваш архетип: ' + archetypeOf(vector);
+        if(soundState.mode === 'general'){
+      document.getElementById('u-sound-archetype').textContent =
+        'Ваш архетип: ' + archetypeOf(vector);
+    } else {
+      var today = document.getElementById('u-sound-today');
+      if(today) today.textContent = 'Сегодня вам ближе: ' + archetypeOf(vector);
+    }
 
     if(soundState.mode === 'general'){
       saveGeneral(vector);
