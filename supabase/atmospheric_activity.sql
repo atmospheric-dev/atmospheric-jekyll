@@ -39,7 +39,7 @@ security definer
 set search_path = public
 as $$
 declare
-  v_visitor uuid;
+  v_visitor text;
   v_streak  int;
   v_date    date;
   v_ratings jsonb := '[]'::jsonb;
