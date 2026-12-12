@@ -13,5 +13,6 @@
   "2026-olshanoe-kraevedenie": { "v": [4, 9, 5, 4], "artist": "Olshanoe", "title": "Краеведение", "cover": "covers/olshanoe.jpg" },
   "2026-gate-sigil": { "v": [3, 4, 3, 5], "artist": "Gåte", "title": "Sigil", "cover": "covers/gate.jpg" },
   "2026-bosco-sacro-inhabit": { "v": [7, 7, 5, 4], "artist": "Bosco Sacro", "title": "Inhabit", "cover": "covers/bosco-sacro.jpg" },
-  "2026-wayfarer-riders-of-the-setting-sun": { "v": [2, 8, 2, 8], "artist": "Wayfarer", "title": "Riders Of The Setting Sun", "cover": "covers/wayfarer.jpg" }
+  "2026-wayfarer-riders-of-the-setting-sun": { "v": [2, 8, 2, 8], "artist": "Wayfarer", "title": "Riders Of The Setting Sun", "cover": "covers/wayfarer.jpg" },
+  "2026-slava-zima-smiarotny": { "v": [8, 6, 7, 9], "artist": "Slava Zima", "title": "Smiarotny", "cover": "covers/slava-zima-smiarotny.jpg" }
 }
