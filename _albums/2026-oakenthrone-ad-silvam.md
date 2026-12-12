@@ -11,7 +11,7 @@ genres:
   - black-metal
   - epic-metal
 cover: covers/oakenthrone-ad-silvam.jpg
-bandcamp_id: "2557113205"
+bandcamp_id: "730370801"
 bandcamp_url: https://oaken-throne.bandcamp.com/album/ad-silvam
 featured: true
 ---
