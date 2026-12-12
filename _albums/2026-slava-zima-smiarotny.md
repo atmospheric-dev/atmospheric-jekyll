@@ -13,6 +13,7 @@ genres:
   - pagan-metal
 cover: covers/slava-zima-smiarotny.jpg
 bandcamp_url: https://slavazima.bandcamp.com/album/smiarotny
+bandcamp_album: "2557113205"
 featured: true
 ---
 
