@@ -3921,6 +3921,11 @@ body.modal-open{
 }
 
 .u-action{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  box-sizing:border-box;
+  line-height:1;
   font-family:'Courier New',monospace;
   font-size:.62rem;
   letter-spacing:.12em;
@@ -3930,6 +3935,9 @@ body.modal-open{
   padding:.34rem .7rem;
   border:1px solid rgba(176,142,90,.55);
   background:rgba(12,11,10,.72);
+  -webkit-appearance:none;
+  appearance:none;
+  cursor:pointer;
   transition:color .18s, border-color .18s, background .18s;
 }
 .u-action:hover{
