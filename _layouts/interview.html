@@ -17,6 +17,7 @@
 
       <div class="interview-head">
         <h1 class="note-title">{{ page.title }}</h1>
+        {% include views.html %}
         <p class="note-meta">
           {{ page.date | date: "%-d.%m.%Y" }}
           {% if page.city %} · {{ page.city }}{% endif %}

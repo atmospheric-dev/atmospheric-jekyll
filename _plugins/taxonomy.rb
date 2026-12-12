@@ -63,6 +63,10 @@ module Atmospheric
 
     private
 
+    def sort_items(items)
+      items.sort_by { |a| [-(a.data["date"] || a.date).to_f, a.relative_path] }
+    end
+
     # Страны: массив "countries" или строка "country" (поддержка старых альбомов).
     # Строка вида "Франция / Япония" тоже разбивается на две страны.
     def country_list(album)
@@ -92,7 +96,7 @@ module Atmospheric
         "title"   => data["name"],
         "heading" => data["name"],
         "type"    => type,
-        "items"   => data["items"],
+        "items"   => sort_items(data["items"]),
         "slug"    => slug
       )
       page.content = ""
