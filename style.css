@@ -3937,8 +3937,6 @@ body.modal-open{
   background:#b08e5a;
   border-color:#b08e5a;
 }
-.u-action--edit{border-color:#b08e5a;color:#b08e5a;}
-.u-action--edit:hover{color:#0b0b0a;}
 
 @media (max-width:680px){
   .u-hero-top{gap:4px;margin:0 0 8px;}
