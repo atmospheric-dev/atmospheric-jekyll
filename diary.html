@@ -39,13 +39,18 @@ permalink: /diary.html
 
   <!-- фильтр -->
   <div class="diary-filter" id="dFilter">
-    <button class="is-on" data-f="all" type="button">Всё</button>
-    <button data-f="done" type="button">Послушал</button>
-    <button data-f="now" type="button">Слушаю</button>
-    <button data-f="later" type="button">Хочу</button>
+    <button class="is-on" data-f="all" type="button">Всё <span class="diary-fcount" id="dCountAll">0</span></button>
+    <button data-f="done" type="button">Послушал <span class="diary-fcount" id="dCountDone">0</span></button>
+    <button data-f="now" type="button">Слушаю <span class="diary-fcount" id="dCountNow">0</span></button>
+    <button data-f="later" type="button">Запланировано <span class="diary-fcount" id="dCountLater">0</span></button>
   </div>
 
-  <div class="my-marks" id="diary" data-base="{{ site.baseurl }}/albums">
+  <div class="diary-search">
+    <input type="search" id="dSearch" class="diary-search-input"
+           placeholder="Поиск по исполнителю или названию" autocomplete="off">
+  </div>
+
+  <div class="my-marks" id="diary" data-base="{{ site.baseurl }}/albums" data-covers="{{ site.baseurl }}/sound-profiles.json">
     <p class="my-empty">Пока пусто. Каждая отметка на странице рецензии записывается сюда с датой.</p>
   </div>
 
@@ -80,17 +85,21 @@ permalink: /diary.html
   var BASE = 'https://ojqefhakkmwmztxplcqv.supabase.co';
   var KEY  = 'sb_publishable_AKddWEkn4NKRScV70we-dg_HDeKR-yZ';
   var SLUG = '2026-12';
-  var PAGE = 10;
+  var PAGE = 24;
 
   var box   = document.getElementById('diary');
   var base  = box.dataset.base || '/albums';
-  var LABEL = { now: 'Слушаю сейчас', done: 'Послушал', later: 'Хочу послушать' };
+  var COVERS_URL = box.dataset.covers || '/sound-profiles.json';
+  var LABEL = { now: 'Слушаю', done: 'Прослушал', later: 'Запланировано' };
   var MONTHS = ['Январь','Февраль','Март','Апрель','Май','Июнь',
                 'Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
 
   var allRows = [];
   var filter  = 'all';
+  var query   = '';
   var curPage = 0;
+  var covers  = {};
+  var coverBase = '{{ site.baseurl }}/';
 
   function visitor() { return localStorage.getItem('atmos_visitor') || ''; }
 
@@ -121,9 +130,26 @@ permalink: /diary.html
       .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
+  function metaOf(d) {
+    var c = covers[d.album] || {};
+    return {
+      artist: d.artist || c.artist || '',
+      title:  d.title  || c.title  || d.album.replace(/^\d{4}-/, '').replace(/-/g, ' '),
+      cover:  c.cover  || ''
+    };
+  }
+
   function nameOf(d) {
-    if (d.artist && d.title) return d.artist + ' — ' + d.title;
-    return d.album.replace(/^\d{4}-/, '').replace(/-/g, ' ');
+    var m = metaOf(d);
+    if (m.artist && m.title) return m.artist + ' — ' + m.title;
+    return m.title;
+  }
+
+  function loadCovers() {
+    return fetch(COVERS_URL)
+      .then(function (r) { return r.ok ? r.json() : {}; })
+      .then(function (d) { covers = d || {}; })
+      .catch(function () { covers = {}; });
   }
 
   /* ---------- привязка visitor к профилю ---------- */
@@ -180,12 +206,15 @@ permalink: /diary.html
 
   /* ---------- дневник ---------- */
 
+  function matchesQuery(d) {
+    if (!query) return true;
+    var m = metaOf(d);
+    var hay = (m.artist + ' ' + m.title).toLowerCase();
+    return hay.indexOf(query) !== -1;
+  }
+
   function currentList() {
     var rows = allRows;
-
-    if (filter !== 'all') {
-      rows = rows.filter(function (d) { return d.mark === filter; });
-    }
 
     var seen = {}, out = [];
 
@@ -201,14 +230,52 @@ permalink: /diary.html
     return out;
   }
 
+  function filteredList() {
+    return currentList().filter(function (item) {
+      if (filter !== 'all' && item.row.mark !== filter) return false;
+      return matchesQuery(item.row);
+    });
+  }
+
+  function coverSrc(d) {
+    var m = metaOf(d);
+    if (!m.cover) return '';
+    return /^https?:\/\//.test(m.cover) ? m.cover : coverBase + m.cover;
+  }
+
+  function cardHtml(d, dt) {
+    var m = metaOf(d);
+    var url = base + '/' + encodeURIComponent(d.album) + '.html';
+    var src = coverSrc(d);
+    var day = dt.getDate();
+    var date = (day < 10 ? '0' + day : day) + '.' +
+               ('0' + (dt.getMonth() + 1)).slice(-2) + '.' + dt.getFullYear();
+
+    return '<a class="diary-card" href="' + url + '">' +
+      '<span class="diary-thumb">' +
+        (src
+          ? '<img class="diary-thumb-img" src="' + esc(src) + '" alt="" loading="lazy" onerror="this.remove()">'
+          : '<span class="diary-thumb-ph" aria-hidden="true"></span>') +
+        '<span class="my-mark my-mark-' + esc(d.mark) + '">' + esc(LABEL[d.mark] || d.mark) + '</span>' +
+      '</span>' +
+      '<span class="diary-card-body">' +
+        '<span class="diary-card-artist">' + esc(m.artist || '—') + '</span>' +
+        '<span class="diary-card-title">' + esc(m.title) + '</span>' +
+        '<span class="diary-card-date">' + date + '</span>' +
+      '</span>' +
+    '</a>';
+  }
+
   function render() {
-    var list = currentList();
+    var list = filteredList();
 
     if (!list.length) {
       box.innerHTML = '<p class="my-empty">' +
-        (allRows.length
-          ? 'Здесь пока ничего нет по этому фильтру.'
-          : 'Пока пусто. Каждая отметка на странице рецензии записывается сюда с датой.') +
+        (!allRows.length
+          ? 'Пока пусто. Каждая отметка на странице рецензии записывается сюда с датой.'
+          : query || filter !== 'all'
+            ? 'Здесь пока ничего нет по этому фильтру.'
+            : 'Пока пусто.') +
         '</p>';
       return;
     }
@@ -221,28 +288,20 @@ permalink: /diary.html
     var html = '', group = '';
 
     slice.forEach(function (item) {
-      var d = item.row, dt = item.dt;
+      var dt = item.dt;
       var key = dt.getFullYear() + '-' + dt.getMonth();
       var head = MONTHS[dt.getMonth()] + ' ' + dt.getFullYear();
 
       if (key !== group) {
-        if (group) html += '</ul>';
-        html += '<h2 class="diary-month">' + head + '</h2><ul class="diary-list">';
+        if (group) html += '</div>';
+        html += '<h2 class="diary-month">' + head + '</h2><div class="diary-grid">';
         group = key;
       }
 
-      var day = dt.getDate();
-      var url = base + '/' + encodeURIComponent(d.album) + '.html';
-
-      html += '<li class="diary-item">' +
-        '<span class="diary-day">' + (day < 10 ? '0' + day : day) + '</span>' +
-        '<a class="my-link" href="' + url + '">' + esc(nameOf(d)) + '</a>' +
-        '<span class="my-mark my-mark-' + esc(d.mark) + '">' +
-          esc(LABEL[d.mark] || d.mark) + '</span>' +
-        '</li>';
+      html += cardHtml(item.row, dt);
     });
 
-    if (group) html += '</ul>';
+    if (group) html += '</div>';
     if (pages > 1) html += pagerHtml(pages);
 
     box.innerHTML = html;
@@ -290,6 +349,22 @@ permalink: /diary.html
     document.getElementById('dStatDone').textContent  = done;
     document.getElementById('dStatNow').textContent   = nowc;
     document.getElementById('dStatMonth').textContent = month;
+
+    var cDone = 0, cNow = 0, cLater = 0;
+    rows.forEach(function (d) {
+      if (d.mark === 'done')  cDone++;
+      if (d.mark === 'now')   cNow++;
+      if (d.mark === 'later') cLater++;
+    });
+
+    var fAll = document.getElementById('dCountAll');
+    var fDone = document.getElementById('dCountDone');
+    var fNow = document.getElementById('dCountNow');
+    var fLater = document.getElementById('dCountLater');
+    if (fAll)   fAll.textContent = rows.length;
+    if (fDone)  fDone.textContent = cDone;
+    if (fNow)   fNow.textContent = cNow;
+    if (fLater) fLater.textContent = cLater;
   }
 
   function loadDiary() {
@@ -298,16 +373,17 @@ permalink: /diary.html
       box.innerHTML = '<p class="my-empty">Войдите в профиль, чтобы вести дневник.</p>';
       return;
     }
-    return rpc('my_diary', { p_visitor: v, p_limit: 500 })
-      .then(function (rows) {
-        allRows = rows || [];
-        curPage = 0;
-        stats(allRows);
-        render();
-      })
-      .catch(function () {
-        box.innerHTML = '<p class="my-empty">Не удалось загрузить дневник. Обнови страницу.</p>';
-      });
+    return Promise.all([
+      rpc('my_diary', { p_visitor: v, p_limit: 500 }),
+      loadCovers()
+    ]).then(function (res) {
+      allRows = res[0] || [];
+      curPage = 0;
+      stats(allRows);
+      render();
+    }).catch(function () {
+      box.innerHTML = '<p class="my-empty">Не удалось загрузить дневник. Обнови страницу.</p>';
+    });
   }
 
   /* ---------- челлендж ---------- */
@@ -370,6 +446,17 @@ permalink: /diary.html
     });
     render();
   });
+
+  /* ---------- поиск ---------- */
+
+  var searchEl = document.getElementById('dSearch');
+  if (searchEl) {
+    searchEl.addEventListener('input', function () {
+      query = searchEl.value.trim().toLowerCase();
+      curPage = 0;
+      render();
+    });
+  }
 
   /* ---------- музыкальный профиль ---------- */
 

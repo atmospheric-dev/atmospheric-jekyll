@@ -10,9 +10,11 @@ permalink: /u.html
 
   <div id="u-box" hidden>
 
-    <div class="u-hero-top" id="u-actions" hidden>
-      <a class="u-action" id="u-act-diary" href="{{ site.baseurl }}/diary.html">Дневник</a>
-      <a class="u-action u-action--edit" id="u-act-edit" href="{{ site.baseurl }}/profile-edit.html">Редактировать</a>
+    <div class="u-hero-top" id="u-actions">
+      <a class="u-action" id="u-act-diary" href="{{ site.baseurl }}/diary.html" hidden>Дневник</a>
+      <a class="u-action u-action--edit" id="u-act-edit" href="{{ site.baseurl }}/profile-edit.html" hidden>Редактировать</a>
+      <button class="u-action" id="u-act-reviews" type="button">Рецензии</button>
+      <button class="u-action" id="u-act-stats" type="button">Статистика</button>
     </div>
 
     <div class="u-hero" id="u-hero">
@@ -125,6 +127,32 @@ permalink: /u.html
   <img class="u-viewer-img" id="u-viewer-img" src="" alt="">
   <button type="button" class="u-viewer-nav u-viewer-next" id="u-viewer-next" aria-label="Следующее">›</button>
   <div class="u-viewer-count" id="u-viewer-count"></div>
+</div>
+
+<!-- ===== РЕЦЕНЗИИ ПОЛЬЗОВАТЕЛЯ ===== -->
+<div class="u-modal" id="u-reviews-modal" hidden>
+  <div class="u-modal-bg" data-u-close="1"></div>
+  <div class="u-modal-box" role="dialog" aria-modal="true" aria-labelledby="u-reviews-title">
+    <button class="u-modal-x" type="button" data-u-close="1" aria-label="Закрыть">×</button>
+    <p class="u-modal-kicker">Рецензии</p>
+    <h3 class="u-modal-title" id="u-reviews-title">Рецензии</h3>
+    <div class="u-rev-list" id="u-rev-list">
+      <p class="profile-fav is-empty">Загружаем…</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== СТАТИСТИКА ===== -->
+<div class="u-modal" id="u-stats-modal" hidden>
+  <div class="u-modal-bg" data-u-close="1"></div>
+  <div class="u-modal-box" role="dialog" aria-modal="true" aria-labelledby="u-stats-title">
+    <button class="u-modal-x" type="button" data-u-close="1" aria-label="Закрыть">×</button>
+    <p class="u-modal-kicker">Статистика</p>
+    <h3 class="u-modal-title" id="u-stats-title">Статистика профиля</h3>
+    <div class="u-stats" id="u-stats">
+      <p class="profile-fav is-empty">Загружаем…</p>
+    </div>
+  </div>
 </div>
 
 <!-- ===== МАГАЗИН ===== -->
@@ -329,15 +357,22 @@ permalink: /u.html
     return !!myId && !!id && String(myId) === String(id);
   }
 
+  var profileId = null;
+
   function showActions(id){
     var acts = document.getElementById('u-actions');
     if(!acts) return;
 
-    if(!isMine(id)){
-      acts.hidden = true;
-      return;
-    }
     acts.hidden = false;
+
+    var mine = isMine(id);
+    var diary = document.getElementById('u-act-diary');
+    var edit  = document.getElementById('u-act-edit');
+    var revs  = document.getElementById('u-act-reviews');
+
+    if(diary) diary.hidden = !mine;
+    if(edit)  edit.hidden  = !mine;
+    if(revs)  revs.textContent = mine ? 'Мои рецензии' : 'Рецензии';
   }
 
   function start(){
@@ -362,6 +397,7 @@ permalink: /u.html
       .then(function(res){
         if(res.error || !res.data){ fail(); return; }
         var p = res.data;
+        profileId = p.id;
         render(p);
         showActions(p.id);
         loadFrame(p.id);
@@ -914,6 +950,383 @@ permalink: /u.html
       })
       .catch(function(){});
   }
+
+  /* ================= ОБЩИЕ МОДАЛКИ ================= */
+
+  var uModals = ['u-reviews-modal', 'u-stats-modal'];
+
+  function openUModal(id){
+    var m = document.getElementById(id);
+    if(!m) return;
+    m.hidden = false;
+    document.body.classList.add('modal-open');
+  }
+
+  function closeUModals(){
+    uModals.forEach(function(id){
+      var m = document.getElementById(id);
+      if(m) m.hidden = true;
+    });
+    document.body.classList.remove('modal-open');
+  }
+
+  uModals.forEach(function(id){
+    var m = document.getElementById(id);
+    if(!m) return;
+    m.querySelectorAll('[data-u-close]').forEach(function(b){
+      b.addEventListener('click', closeUModals);
+    });
+  });
+
+  document.addEventListener('keydown', function(e){
+    if(e.key !== 'Escape') return;
+    if(uModals.some(function(id){ var m = document.getElementById(id); return m && !m.hidden; })){
+      closeUModals();
+    }
+  });
+
+  /* ================= РЕЦЕНЗИИ ================= */
+
+  var ALBUM_META = {
+    {%- for a in site.albums -%}
+    {{ a.name | replace: '.md', '' | jsonify }}: { "artist": {{ a.artist | jsonify }}, "title": {{ a.title | jsonify }}, "genres": {{ a.genres | default: nil | jsonify }} }{% unless forloop.last %},{% endunless %}
+    {%- endfor -%}
+  };
+  var COVERS = {};
+
+  function coverBase(){
+    return '{{ site.baseurl }}' + '/';
+  }
+
+  function albumSlugOf(r){
+    return (r.album || '').replace(/\.md$/, '');
+  }
+
+  function coverFor(slug){
+    var c = COVERS[slug];
+    if(!c) return '';
+    if(/^https?:\/\//.test(c)) return c;
+    return coverBase() + c;
+  }
+
+  function loadCovers(){
+    if(Object.keys(COVERS).length) return Promise.resolve();
+    return fetch('{{ site.baseurl }}/sound-profiles.json')
+      .then(function(r){ return r.ok ? r.json() : {}; })
+      .then(function(d){
+        COVERS = {};
+        Object.keys(d || {}).forEach(function(k){ COVERS[k] = d[k] && d[k].cover; });
+      })
+      .catch(function(){});
+  }
+
+  function metaFor(slug){
+    var g = ALBUM_META && ALBUM_META[slug];
+    return g || {};
+  }
+
+  function openReviews(){
+    if(!profileId) return;
+    var list = document.getElementById('u-rev-list');
+    var title = document.getElementById('u-reviews-title');
+    title.textContent = isMine(profileId) ? 'Мои рецензии' : 'Рецензии';
+
+    list.innerHTML = '<p class="profile-fav is-empty">Загружаем…</p>';
+    openUModal('u-reviews-modal');
+
+    Promise.all([loadCovers(), loadUserReviews(profileId)]).then(function(res){
+      renderReviews(list, res[1] || []);
+    }).catch(function(){
+      list.innerHTML = '<p class="profile-fav is-empty">Не удалось загрузить рецензии.</p>';
+    });
+  }
+
+  function loadUserReviews(id){
+    return sb.rpc('user_reviews_list', { p_user: id }).then(function(res){
+      if(res.error) throw res.error;
+      return res.data || [];
+    });
+  }
+
+  function renderReviews(list, rows){
+    list.innerHTML = '';
+
+    if(!rows.length){
+      var p = document.createElement('p');
+      p.className = 'profile-fav is-empty';
+      p.textContent = 'Пока нет опубликованных рецензий.';
+      list.appendChild(p);
+      return;
+    }
+
+    rows.forEach(function(r){
+      var slug = albumSlugOf(r);
+      if(!slug) return;
+
+      var a = document.createElement('a');
+      a.className = 'u-rev-item';
+      a.href = base + '/albums/' + encodeURIComponent(slug) + '.html';
+
+      var thumb = document.createElement('span');
+      thumb.className = 'u-rev-thumb';
+      var src = coverFor(slug);
+      if(src){
+        var img = document.createElement('img');
+        img.src = src;
+        img.alt = '';
+        img.loading = 'lazy';
+        img.onerror = function(){ img.remove(); thumb.classList.add('is-empty'); };
+        thumb.appendChild(img);
+      } else {
+        thumb.classList.add('is-empty');
+      }
+
+      var body = document.createElement('span');
+      body.className = 'u-rev-body';
+
+      var m = metaFor(slug);
+      var artist = document.createElement('span');
+      artist.className = 'u-rev-artist';
+      artist.textContent = m.artist || slug.replace(/^\d{4}-/, '').replace(/-/g, ' ');
+
+      var name = document.createElement('span');
+      name.className = 'u-rev-name';
+      name.textContent = m.title || '';
+
+      var date = document.createElement('span');
+      date.className = 'u-rev-date';
+      if(r.created_at){
+        var d = new Date(r.created_at);
+        if(!isNaN(d.getTime())) date.textContent = d.toLocaleDateString('ru-RU');
+      }
+
+      body.appendChild(artist);
+      if(m.title) body.appendChild(name);
+      body.appendChild(date);
+
+      a.appendChild(thumb);
+      a.appendChild(body);
+      list.appendChild(a);
+    });
+
+    if(!list.children.length){
+      list.innerHTML = '<p class="profile-fav is-empty">Пока нет опубликованных рецензий.</p>';
+    }
+  }
+
+  /* ================= СТАТИСТИКА ================= */
+
+  var STAT_ICONS = {
+    avg: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6-5.4-2.9-5.4 2.9 1-6L3.2 9.5l6.1-.9z"/></svg>',
+    done: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 6"/></svg>',
+    genre: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h12"/></svg>',
+    activity: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-7 4 14 2-7h6"/></svg>'
+  };
+
+  function openStats(){
+    if(!profileId) return;
+    var wrap = document.getElementById('u-stats');
+    var title = document.getElementById('u-stats-title');
+    title.textContent = 'Статистика' + (isMine(profileId) ? '' : ' профиля');
+    wrap.innerHTML = '<p class="profile-fav is-empty">Загружаем…</p>';
+    openUModal('u-stats-modal');
+
+    Promise.all([loadCovers(), loadStatsData(profileId)]).then(function(res){
+      renderStats(wrap, res[1]);
+    }).catch(function(){
+      wrap.innerHTML = '<p class="profile-fav is-empty">Не удалось загрузить статистику.</p>';
+    });
+  }
+
+  function loadStatsData(id){
+    return sb.rpc('profile_stats', { p_user: id }).then(function(res){
+      if(res.error) throw res.error;
+      var d = res.data || {};
+      return {
+        prof: { streak: d.streak, streak_date: d.streak_date },
+        ratings: d.ratings || [],
+        diary: d.diary || []
+      };
+    });
+  }
+
+  function genreStats(ratings){
+    var byAlbum = {};
+    ratings.forEach(function(r){
+      var v = Number(r.value) || 0;
+      var a = byAlbum[r.album];
+      if(!a) a = byAlbum[r.album] = { sum: 0, n: 0 };
+      a.sum += v; a.n++;
+    });
+
+    var map = {};
+    Object.keys(byAlbum).forEach(function(slug){
+      var m = metaFor(slug);
+      var genres = m && m.genres;
+      if(!genres || !genres.length) return;
+      var avg = byAlbum[slug].sum / byAlbum[slug].n;
+      genres.forEach(function(g){
+        var e = map[g];
+        if(!e) e = map[g] = { count: 0, sum: 0, n: 0 };
+        e.count++; e.sum += avg; e.n++;
+      });
+    });
+
+    return Object.keys(map).map(function(g){
+      return { genre: g, count: map[g].count, avg: map[g].sum / map[g].n };
+    }).sort(function(a, b){
+      if(b.count !== a.count) return b.count - a.count;
+      return b.avg - a.avg;
+    }).slice(0, 3);
+  }
+
+  function statBlock(icon, label, value){
+    var d = document.createElement('div');
+    d.className = 'u-stat-block';
+    d.innerHTML =
+      '<span class="u-stat-ic">' + STAT_ICONS[icon] + '</span>' +
+      '<span class="u-stat-label">' + label + '</span>' +
+      '<span class="u-stat-val">' + value + '</span>';
+    return d;
+  }
+
+  function renderStats(wrap, data){
+    wrap.innerHTML = '';
+    if(!data){ wrap.innerHTML = '<p class="profile-fav is-empty">Недостаточно данных.</p>'; return; }
+
+    var ratings = data.ratings || [];
+    var diary = data.diary || [];
+
+    /* средняя оценка */
+    var avg = null;
+    if(ratings.length){
+      var sum = 0;
+      ratings.forEach(function(r){ sum += Number(r.value) || 0; });
+      avg = sum / ratings.length;
+    }
+
+    /* прослушано альбомов */
+    var doneSet = {};
+    diary.forEach(function(d){
+      if(d.mark === 'done') doneSet[d.album] = true;
+    });
+    var doneCount = Object.keys(doneSet).length;
+
+    var avgBlock = statBlock('avg', 'Средняя оценка',
+      avg == null ? '<em>Недостаточно данных</em>' : avg.toFixed(1).replace('.', ','));
+    var doneBlock = statBlock('done', 'Прослушано альбомов',
+      doneCount ? doneCount : '<em>Недостаточно данных</em>');
+
+    wrap.appendChild(avgBlock);
+    wrap.appendChild(doneBlock);
+
+    /* любимый жанр */
+    var genresBox = document.createElement('div');
+    genresBox.className = 'u-stat-genres';
+    genresBox.innerHTML = '<span class="u-stat-ic">' + STAT_ICONS.genre + '</span>' +
+      '<span class="u-stat-label">Любимый жанр</span>';
+
+    var gs = ratings.length ? genreStats(ratings) : [];
+    if(!gs.length){
+      var pe = document.createElement('span');
+      pe.className = 'u-stat-empty';
+      pe.textContent = 'Недостаточно данных';
+      genresBox.appendChild(pe);
+    } else {
+      var chips = document.createElement('div');
+      chips.className = 'u-genre-chips';
+      gs.forEach(function(g){
+        var c = document.createElement('span');
+        c.className = 'u-genre-chip';
+        c.innerHTML = '<span class="u-genre-chip-ic">' + STAT_ICONS.genre + '</span>' +
+          '<span class="u-genre-chip-name">' + escHtml(g.genre) + '</span>' +
+          '<b class="u-genre-chip-n">' + g.count + '</b>';
+        chips.appendChild(c);
+      });
+      genresBox.appendChild(chips);
+    }
+    wrap.appendChild(genresBox);
+
+    /* активность */
+    wrap.appendChild(activityBlock(data.prof, diary));
+  }
+
+  function escHtml(s){
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function dayKey(d){
+    return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+  }
+
+  function activityBlock(prof, diary){
+    var box = document.createElement('div');
+    box.className = 'u-stat-activity';
+    box.innerHTML = '<span class="u-stat-ic">' + STAT_ICONS.activity + '</span>' +
+      '<span class="u-stat-label">Активность</span>';
+
+    var now = new Date();
+    var todayKey = dayKey(now);
+    var yKey = dayKey(new Date(now.getTime() - 864e5));
+
+    var perDay = {};
+    var last = null;
+
+    diary.forEach(function(d){
+      var dt = new Date(d.logged_at);
+      if(isNaN(dt.getTime())) return;
+      var k = dayKey(dt);
+      perDay[k] = (perDay[k] || 0) + 1;
+      if(!last || dt > last) last = dt;
+    });
+
+    if(!Object.keys(perDay).length){
+      var e = document.createElement('span');
+      e.className = 'u-stat-empty';
+      e.textContent = 'Недостаточно данных';
+      box.appendChild(e);
+      return box;
+    }
+
+    var today = perDay[todayKey] || 0;
+    var yesterday = perDay[yKey] || 0;
+
+    var days = Object.keys(perDay).map(function(k){ return perDay[k]; });
+    var total = days.reduce(function(a, b){ return a + b; }, 0);
+    var avgDay = total / days.length;
+    var maxDay = Math.max.apply(null, days);
+
+    var streak = Number(prof && prof.streak || 0);
+
+    var grid = document.createElement('div');
+    grid.className = 'u-act-grid';
+
+    function line(label, val){
+      var r = document.createElement('span');
+      r.className = 'u-act-line';
+      r.innerHTML = '<em>' + label + '</em><b>' + val + '</b>';
+      return r;
+    }
+
+    grid.appendChild(line('Серия', streak ? streak + ' ' + dayWord(streak) : '—'));
+    grid.appendChild(line('Сегодня', today));
+    grid.appendChild(line('Вчера', yesterday));
+    grid.appendChild(line('Среднее за день', avgDay.toFixed(1).replace('.', ',')));
+    grid.appendChild(line('Максимум за день', maxDay));
+    grid.appendChild(line('Последняя активность',
+      last ? last.toLocaleDateString('ru-RU') : '—'));
+
+    box.appendChild(grid);
+    return box;
+  }
+
+  var revBtn = document.getElementById('u-act-reviews');
+  if(revBtn) revBtn.addEventListener('click', openReviews);
+
+  var stBtn = document.getElementById('u-act-stats');
+  if(stBtn) stBtn.addEventListener('click', openStats);
 
   /* ================= МАГАЗИН ================= */
 

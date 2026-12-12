@@ -2,16 +2,56 @@
 <div class="album-marks" data-album="{{ marks_key }}"
      data-supabase="https://ojqefhakkmwmztxplcqv.supabase.co"
      data-key="sb_publishable_AKddWEkn4NKRScV70we-dg_HDeKR-yZ">
-  <div class="marks-row">
-    <button class="mark-btn" data-mark="now" type="button">
-      Слушаю сейчас <span class="mark-count">0</span>
+  <div class="marks-drop">
+    <button class="mark-add" type="button" id="mark-add" aria-haspopup="true" aria-expanded="false">
+      <span class="mark-add-label">Добавить в дневник</span>
+      <svg class="mark-add-caret" viewBox="0 0 24 24" width="14" height="14" fill="none"
+           stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"
+           aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
     </button>
-    <button class="mark-btn" data-mark="done" type="button">
-      Послушал <span class="mark-count">0</span>
-    </button>
-    <button class="mark-btn" data-mark="later" type="button">
-      Хочу послушать <span class="mark-count">0</span>
-    </button>
+
+    <div class="marks-menu" id="marks-menu" hidden role="menu" aria-label="Статус в дневнике">
+      <button class="marks-opt" type="button" data-mark="done" role="menuitemradio" aria-checked="false">
+        <span class="marks-opt-check" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
+               stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 6"/></svg>
+        </span>
+        <span class="marks-opt-label">Прослушал</span>
+      </button>
+      <button class="marks-opt" type="button" data-mark="later" role="menuitemradio" aria-checked="false">
+        <span class="marks-opt-check" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
+               stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 6"/></svg>
+        </span>
+        <span class="marks-opt-label">Запланировано</span>
+      </button>
+
+      <button class="marks-global" type="button" id="marks-global" role="menuitem">
+        <span class="marks-global-text">В списках у <b id="marks-global-n">0</b> гоблинсов</span>
+        <span class="marks-global-go" aria-hidden="true">→</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="marks-modal" id="marks-modal" hidden>
+  <div class="marks-modal-bg" data-marks-close="1"></div>
+  <div class="marks-modal-box" role="dialog" aria-modal="true" aria-labelledby="marks-modal-title">
+    <button class="marks-modal-x" type="button" id="marks-modal-x" aria-label="Закрыть">×</button>
+    <p class="marks-modal-kicker">Статистика альбома</p>
+    <h3 class="marks-modal-title" id="marks-modal-title">В списках у <b id="marks-modal-n">0</b> гоблинсов</h3>
+    <div class="marks-bars" id="marks-bars">
+      <div class="marks-bar-row" data-mark="done">
+        <span class="marks-bar-label">Прослушал</span>
+        <span class="marks-bar-track"><span class="marks-bar-fill"></span></span>
+        <span class="marks-bar-val">0</span>
+      </div>
+      <div class="marks-bar-row" data-mark="later">
+        <span class="marks-bar-label">Запланировано</span>
+        <span class="marks-bar-track"><span class="marks-bar-fill"></span></span>
+        <span class="marks-bar-val">0</span>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -20,14 +60,27 @@
   var box = document.querySelector('.album-marks');
   if (!box) return;
 
-  var album = box.dataset.album;
-  var BASE = box.dataset.supabase;
-  var KEY = box.dataset.key;
+  var album  = box.dataset.album;
+  var BASE   = box.dataset.supabase;
+  var KEY    = box.dataset.key;
   var artist = {{ page.artist | jsonify | default: 'null' }};
   var title  = {{ page.title  | jsonify | default: 'null' }};
-  var row = box.querySelector('.marks-row');
-  var buttons = box.querySelectorAll('.mark-btn');
+
+  var drop   = box.querySelector('.marks-drop');
+  var addBtn = box.querySelector('#mark-add');
+  var menu   = box.querySelector('#marks-menu');
+  var opts   = box.querySelectorAll('.marks-opt');
+  var label  = box.querySelector('.mark-add-label');
+  var globalBtn = box.querySelector('#marks-global');
+  var globalN   = box.querySelector('#marks-global-n');
+
+  var modal   = document.getElementById('marks-modal');
+  var modalN  = document.getElementById('marks-modal-n');
+  var barBox  = document.getElementById('marks-bars');
+
+  var LABEL = { done: 'Прослушал', later: 'Запланировано' };
   var current = null;
+  var counts  = { done: 0, later: 0 };
 
   function visitor() {
     var k = 'atmos_visitor';
@@ -41,7 +94,6 @@
     return v;
   }
 
-  /* токен сессии, если человек вошёл */
   function authToken() {
     return new Promise(function (resolve) {
       var sb = window.__atm;
@@ -70,40 +122,138 @@
     });
   }
 
+  function needLogin() {
+    alert('Войдите в профиль, чтобы добавить альбом в дневник.');
+    closeMenu();
+  }
+
+  function total() {
+    return (counts.done || 0) + (counts.later || 0);
+  }
+
   function paint(state) {
-    var counts = (state && state.counts) || { now: 0, done: 0, later: 0 };
+    var c = (state && state.counts) || {};
+    counts.done  = c.done  || 0;
+    counts.later = c.later || 0;
     current = state ? state.mark : null;
 
-    buttons.forEach(function (b) {
-      var m = b.dataset.mark;
-      b.querySelector('.mark-count').textContent = counts[m] || 0;
-      b.classList.toggle('is-on', current === m);
+    opts.forEach(function (b) {
+      var on = current === b.dataset.mark;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-checked', on ? 'true' : 'false');
       b.removeAttribute('disabled');
     });
 
-    var total = (counts.now || 0) + (counts.done || 0) + (counts.later || 0);
-    row.hidden = false;
+    label.textContent = LABEL[current] || 'Добавить в дневник';
+    addBtn.classList.toggle('is-on', !!LABEL[current]);
+    globalN.textContent = total();
   }
 
   function load() {
     rpc('album_marks_get', { p_album: album, p_visitor: visitor() })
       .then(paint)
-      .catch(function () { row.hidden = true; });
+      .catch(function () {});
   }
 
-  buttons.forEach(function (b) {
+  /* ---------- меню ---------- */
+
+  function openMenu() {
+    menu.hidden = false;
+    addBtn.setAttribute('aria-expanded', 'true');
+  }
+  function closeMenu() {
+    menu.hidden = true;
+    addBtn.setAttribute('aria-expanded', 'false');
+  }
+
+  addBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    if (menu.hidden) openMenu(); else closeMenu();
+  });
+
+  document.addEventListener('click', function (e) {
+    if (!menu.hidden && !drop.contains(e.target)) closeMenu();
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      if (!menu.hidden) closeMenu();
+      if (!modal.hidden) closeModal();
+    }
+  });
+
+  /* ---------- выбор статуса ---------- */
+
+  opts.forEach(function (b) {
     b.addEventListener('click', function () {
       var m = b.dataset.mark;
-      buttons.forEach(function (x) { x.setAttribute('disabled', 'disabled'); });
+      opts.forEach(function (x) { x.setAttribute('disabled', 'disabled'); });
 
-      var action = (current === m)
-        ? rpc('unmark_album', { p_album: album, p_visitor: visitor() })
-        : rpc('mark_album', { p_album: album, p_visitor: visitor(), p_mark: m, p_artist: artist, p_title: title });
+      authToken().then(function (token) {
+        if (!token) {
+          opts.forEach(function (x) { x.removeAttribute('disabled'); });
+          needLogin();
+          return;
+        }
 
-      action.then(paint).catch(function () {
-        buttons.forEach(function (x) { x.removeAttribute('disabled'); });
+        var action = (current === m)
+          ? rpc('unmark_album', { p_album: album, p_visitor: visitor() })
+          : rpc('mark_album', { p_album: album, p_visitor: visitor(), p_mark: m, p_artist: artist, p_title: title });
+
+        action.then(function (state) {
+          paint(state);
+          closeMenu();
+        }).catch(function () {
+          opts.forEach(function (x) { x.removeAttribute('disabled'); });
+          alert('Не удалось сохранить отметку. Попробуйте ещё раз.');
+        });
       });
     });
+  });
+
+  /* ---------- глобальная статистика ---------- */
+
+  function paintBars() {
+    var list = [
+      { mark: 'done',  n: counts.done  || 0 },
+      { mark: 'later', n: counts.later || 0 }
+    ];
+    var max = Math.max(counts.done || 0, counts.later || 0, 1);
+
+    modalN.textContent = total();
+    barBox.querySelectorAll('.marks-bar-row').forEach(function (row) {
+      var m = row.dataset.mark;
+      var n = m === 'done' ? (counts.done || 0) : (counts.later || 0);
+      row.querySelector('.marks-bar-fill').style.width = Math.round((n / max) * 100) + '%';
+      row.querySelector('.marks-bar-val').textContent = n;
+    });
+  }
+
+  function openModal() {
+    rpc('album_marks_get', { p_album: album, p_visitor: visitor() })
+      .then(function (state) { paint(state); paintBars(); openModalShow(); })
+      .catch(function () { paintBars(); openModalShow(); });
+    closeMenu();
+  }
+
+  function openModalShow() {
+    modal.hidden = false;
+    document.body.classList.add('modal-open');
+  }
+
+  function closeModal() {
+    modal.hidden = true;
+    document.body.classList.remove('modal-open');
+  }
+
+  globalBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    openModal();
+  });
+
+  document.getElementById('marks-modal-x').addEventListener('click', closeModal);
+  document.querySelectorAll('[data-marks-close]').forEach(function (b) {
+    b.addEventListener('click', closeModal);
   });
 
   load();
