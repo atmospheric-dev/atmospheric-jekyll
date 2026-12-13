@@ -16,5 +16,6 @@
   "2026-wayfarer-riders-of-the-setting-sun": { "v": [2, 8, 2, 8], "artist": "Wayfarer", "title": "Riders Of The Setting Sun", "cover": "covers/wayfarer.jpg" },
   "2026-nordjevel-damnous": { "v": [9, 1, 10, 3], "artist": "Nordjevel", "title": "Damnous", "cover": "covers/nordjevel-damnous.jpg" },
   "2026-brat-manslayer": { "v": [9, 1, 10, 1], "artist": "BRAT", "title": "Manslayer", "cover": "covers/brat-manslayer.jpg" },
+  "2026-heilung-sagas": { "v": [4, 6, 3, 10], "artist": "Heilung", "title": "Sagas", "cover": "covers/heilung-sagas.jpg" },
   "2026-slava-zima-smiarotny": { "v": [8, 6, 7, 9], "artist": "Slava Zima", "title": "Smiarotny", "cover": "covers/slava-zima-smiarotny.jpg" }
 }
