@@ -195,7 +195,6 @@ layout: default
               </div>
             </div>
 
-            <audio id="radio-audio" preload="none"></audio>
           </div>
 
         </aside>
@@ -337,71 +336,6 @@ layout: default
     .catch(function(){
       box.innerHTML = '<p class="latest-empty">Не удалось загрузить список.</p>';
     });
-})();
-</script>
-
-<script>
-(function(){
-  var audio = document.getElementById('radio-audio');
-  var play  = document.getElementById('radio-play');
-  var stop  = document.getElementById('radio-stop');
-  var art   = document.getElementById('radio-art');
-  var tEl   = document.getElementById('radio-title');
-  var aEl   = document.getElementById('radio-artist');
-  if(!audio || !play) return;
-
-  var STATION = encodeURIComponent('сибирская_станция_2.0');
-  var BASE    = 'https://sibstation2.ru';
-  var API     = BASE + '/api/nowplaying/' + STATION;
-  var STREAM  = BASE + '/listen/' + STATION + '/radio.mp3';
-
-  audio.src = STREAM;
-
-  function loadNow(){
-    fetch(API)
-      .then(function(r){ return r.json(); })
-      .then(function(d){
-        var np = d.now_playing && d.now_playing.song;
-        if(!np) return;
-
-        tEl.textContent = np.title || 'Сибирская Станция 2.0';
-        aEl.textContent = np.artist || (d.station && d.station.name) || '';
-
-        if(np.art && art){
-          art.style.backgroundImage = 'url("' + np.art + '")';
-        }
-      })
-      .catch(function(){});
-  }
-  loadNow();
-  setInterval(loadNow, 30000);
-
-  play.addEventListener('click', function(){
-    if(audio.paused){
-      audio.src = STREAM + '?_=' + Date.now();
-      audio.play();
-    } else {
-      audio.pause();
-    }
-  });
-
-  audio.addEventListener('play', function(){
-    play.classList.add('is-playing');
-    play.setAttribute('aria-label', 'Пауза');
-  });
-  audio.addEventListener('pause', function(){
-    play.classList.remove('is-playing');
-    play.setAttribute('aria-label', 'Включить');
-  });
-
-  audio.addEventListener('error', function(){
-    aEl.textContent = 'поток недоступен';
-  });
-
-  stop.addEventListener('click', function(){
-    audio.pause();
-    audio.currentTime = 0;
-  });
 })();
 </script>
 

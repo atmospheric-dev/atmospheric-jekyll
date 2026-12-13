@@ -5304,7 +5304,14 @@ body.modal-open{
   transition:color .2s,border-color .2s;
 }
 .radio-play:hover,.radio-stop:hover{color:var(--accent);border-color:var(--accent);}
-.radio-play.is-playing{color:var(--accent);border-color:var(--accent);}
+.radio-play.is-playing{
+  color:var(--bg);
+  background:var(--accent);
+  border-color:var(--accent);
+}
+.radio-play.is-playing:hover{color:var(--bg);opacity:.85;}
+.radio-stop.is-armed{color:var(--text);border-color:rgba(176,142,90,.5);}
+.radio-stop:hover{color:#d96b5a;border-color:#d96b5a;}
 /* ===== РЕТРОСПЕКТИВА: ТЕГИ ===== */
 .retro-tags{
   display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 0;
@@ -7784,4 +7791,83 @@ header .pulse{
   .u-stats{grid-template-columns:1fr;}
   .u-act-grid{grid-template-columns:1fr;}
   .u-modal-box{padding:26px 18px;}
+}
+
+/* ====== РАДИО: СОСТОЯНИЯ КНОПОК ====== */
+.radio-stop.is-armed{color:var(--text);border-color:var(--line);}
+.radio-stop:disabled{cursor:default;}
+
+/* ====== РАДИО: МИНИ-ПРОИГРЫВАТЕЛЬ (ВЕСЬ САЙТ) ====== */
+.radio-bar{
+  position:fixed;
+  left:50%;
+  bottom:18px;
+  z-index:7000;
+  transform:translateX(-50%);
+  width:min(560px,calc(100vw - 24px));
+  padding:10px 12px;
+  background:#141210;
+  border:1px solid rgba(176,142,90,.45);
+  box-shadow:0 10px 34px rgba(0,0,0,.65);
+}
+.radio-bar[hidden]{display:none;}
+.radio-bar-wrap{display:flex;align-items:center;gap:12px;}
+.radio-bar-art{
+  flex:0 0 auto;width:42px;height:42px;
+  border:1px solid var(--line);
+  background:rgba(255,255,255,.04) center/cover no-repeat;
+}
+.radio-bar-track{
+  flex:1 1 auto;min-width:0;
+  display:flex;flex-direction:column;align-items:flex-start;gap:2px;
+  background:none;border:0;padding:0;margin:0;
+  cursor:pointer;text-align:left;color:inherit;
+}
+.radio-bar-track:hover .radio-bar-title{color:var(--accent);}
+.radio-bar-title{
+  max-width:100%;
+  font-family:Georgia,serif;font-size:.9rem;line-height:1.25;color:var(--text);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  transition:color .2s;
+}
+.radio-bar-artist{
+  max-width:100%;
+  font-family:'Courier New',monospace;font-size:.56rem;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--text-dim);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.radio-bar-msg{
+  flex:0 0 auto;
+  font-family:'Courier New',monospace;font-size:.54rem;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--text-dim);
+}
+.radio-bar.is-playing .radio-bar-msg{color:var(--accent);}
+.radio-bar-eq{display:none;flex:0 0 auto;align-items:flex-end;gap:2px;height:14px;}
+.radio-bar.is-playing .radio-bar-eq{display:inline-flex;}
+.radio-bar-eq i{
+  display:block;width:3px;background:var(--accent);
+  animation:radio-eq 1s ease-in-out infinite alternate;
+}
+.radio-bar-eq i:nth-child(1){height:40%;animation-delay:0s;}
+.radio-bar-eq i:nth-child(2){height:100%;animation-delay:.25s;}
+.radio-bar-eq i:nth-child(3){height:65%;animation-delay:.5s;}
+.radio-bar-eq i:nth-child(4){height:85%;animation-delay:.15s;}
+@keyframes radio-eq{from{transform:scaleY(.35);}to{transform:scaleY(1);}}
+@media (prefers-reduced-motion:reduce){.radio-bar-eq i{animation:none;}}
+.radio-bar-controls{display:flex;gap:8px;align-items:center;flex:0 0 auto;}
+.radio-bar-btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:32px;height:32px;
+  background:transparent;border:1px solid var(--line);border-radius:50%;
+  color:var(--text-dim);cursor:pointer;
+  transition:color .2s,border-color .2s;
+}
+.radio-bar-btn:hover{color:var(--accent);border-color:var(--accent);}
+.radio-bar.is-playing .radio-bar-toggle{color:var(--accent);border-color:var(--accent);}
+.radio-bar-stop:hover{color:#d96b5a;border-color:#d96b5a;}
+@media (max-width:600px){
+  .radio-bar{bottom:10px;padding:8px 10px;}
+  .radio-bar-art{width:36px;height:36px;}
+  .radio-bar-msg{display:none;}
+  .radio-bar-title{font-size:.82rem;}
 }

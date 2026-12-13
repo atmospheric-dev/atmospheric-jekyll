@@ -10,6 +10,23 @@
 {{ content }}
 
 {% include footer.html %}
+<div class="radio-bar" id="radio-bar" hidden>
+  <div class="radio-bar-wrap">
+    <span class="radio-bar-art" id="radio-bar-art"></span>
+    <button class="radio-bar-track" id="radio-bar-track" type="button" aria-label="Открыть радио на главной">
+      <span class="radio-bar-title" id="radio-bar-title">Сибирская Станция 2.0</span>
+      <span class="radio-bar-artist" id="radio-bar-artist"></span>
+    </button>
+    <span class="radio-bar-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <span class="radio-bar-msg" id="radio-bar-msg">выключено</span>
+    <div class="radio-bar-controls">
+      <button class="radio-bar-btn radio-bar-toggle" id="radio-bar-toggle" type="button" aria-label="Включить"></button>
+      <button class="radio-bar-btn radio-bar-stop" id="radio-bar-stop" type="button" aria-label="Закрыть и выключить" hidden>
+        <svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><rect x="6" y="6" width="12" height="12" fill="currentColor"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
 <div class="qsearch" id="qsearch" hidden>
   <div class="qsearch-wrap">
     <div class="qsearch-top">
@@ -216,6 +233,7 @@
 
   <script src="https://vk.ru/js/api/openapi.js"></script>
   <script src="{{ site.baseurl }}/assets/js/toast.js"></script>
+  <script src="{{ site.baseurl }}/assets/js/radio.js?v=3"></script>
   {% include notifications-script.html %}
   {% include scripts.html %}
   {% include coins-script.html %}
