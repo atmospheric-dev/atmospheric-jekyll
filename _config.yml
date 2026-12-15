@@ -37,5 +37,8 @@ collections:
   retrospectives:
     output: true
     permalink: /retro/:name/
+  news:
+    output: true
+    permalink: /news/:name.html
 exclude:
   - README.md
