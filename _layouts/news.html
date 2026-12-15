@@ -29,7 +29,6 @@ layout: default
           {% if page.artist %}<p><strong>{{ page.artist }}</strong></p>{% endif %}
           {% if page.release_date %}<p>Дата релиза: {{ page.release_date | date: "%-d %B %Y" }}</p>{% endif %}
           {% if page.label %}<p>Лейбл: {{ page.label }}</p>{% endif %}
-          {% if page.link %}<p><a class="about-btn" href="{{ page.link }}" target="_blank" rel="noopener">Слушать</a></p>{% endif %}
         </div>
       </div>
     {% endif %}

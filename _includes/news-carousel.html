@@ -54,11 +54,6 @@
               {% if item.description %}
               <p class="news-slide-desc">{{ item.description }}</p>
               {% endif %}
-              {% if item.link %}
-              <p class="news-slide-cta">
-                <a class="about-btn" href="{{ item.link }}" target="_blank" rel="noopener">Слушать</a>
-              </p>
-              {% endif %}
             </div>
             {% if item.cover %}
             <div class="news-slide-cover">
@@ -70,47 +65,9 @@
           </div>
           {% endif %}
 
-          <div class="news-slide-foot">
-            <button type="button" class="news-toggle" data-target="comments" aria-expanded="false">
-              Комментарии <span class="news-comments-num">0</span>
-            </button>
-            <button type="button" class="news-toggle" data-target="reactions" aria-expanded="false">
-              Реакции
-            </button>
-            <span class="news-slide-hint"></span>
-          </div>
-
-          <div class="news-panel news-panel--reactions" hidden>
-            <div class="news-reactions">
-              <button type="button" class="news-reaction" data-emoji="🔥" title="Огонь">
-                <span class="news-reaction-em">🔥</span>
-                <span class="news-reaction-n">0</span>
-              </button>
-              <button type="button" class="news-reaction" data-emoji="🖤" title="Сердце">
-                <span class="news-reaction-em">🖤</span>
-                <span class="news-reaction-n">0</span>
-              </button>
-              <button type="button" class="news-reaction" data-emoji="🤘" title="Рога">
-                <span class="news-reaction-em">🤘</span>
-                <span class="news-reaction-n">0</span>
-              </button>
-            </div>
-            <p class="news-login-hint" hidden>Войдите через профиль, чтобы ставить реакции.</p>
-          </div>
-
-          <div class="news-panel news-panel--comments" hidden>
-            <div class="news-comments-list"></div>
-            <form class="news-comment-form" novalidate>
-              <div class="news-comment-row">
-                <input type="text" name="name" class="comment-input" placeholder="Имя" maxlength="40" autocomplete="nickname">
-                <textarea name="body" class="comment-textarea" placeholder="Что думаете?" maxlength="3000" rows="2"></textarea>
-              </div>
-              <div class="news-comment-foot">
-                <span class="comment-note"></span>
-                <button type="submit" class="comment-submit">Отправить</button>
-              </div>
-            </form>
-          </div>
+          <a class="news-slide-more" href="{{ site.baseurl }}{{ item.url }}">
+            Читать полностью <span aria-hidden="true">→</span>
+          </a>
         </article>
         {% endfor %}
       </div>
@@ -124,10 +81,6 @@
 {% if news_items.size > 0 %}
 <script>
 (function () {
-  var SUPABASE_URL = 'https://ojqefhakkmwmztxplcqv.supabase.co';
-  var SUPABASE_KEY = 'sb_publishable_AKddWEkn4NKRScV70we-dg_HDeKR-yZ';
-  var BASE = '{{ site.baseurl }}';
-
   var slider = document.getElementById('news-slider');
   if (!slider) return;
   var track = slider.querySelector('.news-track');
@@ -137,68 +90,6 @@
   var nextBtn = slider.querySelector('.news-arrow--next');
   var COUNT = slides.length;
 
-  var sb = null;
-  var currentUser = null;
-  var REACTIONS = ['🔥', '🖤', '🤘'];
-  var myReactions = [];
-  var counts = {};
-
-  function esc(s) {
-    var d = document.createElement('div');
-    d.textContent = s == null ? '' : String(s);
-    return d.innerHTML;
-  }
-
-  function visitorId() {
-    var k = 'atmos_visitor';
-    var v = localStorage.getItem(k);
-    if (!v) {
-      v = 'v_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
-      localStorage.setItem(k, v);
-    }
-    return v;
-  }
-
-  function fmtDate(iso) {
-    var d = new Date(iso);
-    var m = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
-    return d.getDate() + ' ' + m[d.getMonth()] + ' ' + d.getFullYear();
-  }
-
-  /* ---------- авторизация ---------- */
-  async function initUser() {
-    var tries = 0;
-    while (!(window.__atm || window.supabase) && tries < 60) {
-      await new Promise(function (r) { setTimeout(r, 50); });
-      tries++;
-    }
-    if (window.__atmClient) sb = window.__atmClient();
-    else if (window.__atm) sb = window.__atm;
-    else if (window.supabase && typeof window.supabase.createClient === 'function') {
-      sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-    }
-    if (!sb) return;
-    try {
-      var s = await sb.auth.getSession();
-      currentUser = (s && s.data && s.data.session && s.data.session.user) || null;
-    } catch (e) { currentUser = null; }
-  }
-
-  function headers(extra) {
-    var h = { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY };
-    if (extra) for (var k in extra) h[k] = extra[k];
-    return h;
-  }
-
-  async function authToken() {
-    if (!currentUser || !sb) return SUPABASE_KEY;
-    try {
-      var s = await sb.auth.getSession();
-      return (s && s.data && s.data.session && s.data.session.access_token) || SUPABASE_KEY;
-    } catch (e) { return SUPABASE_KEY; }
-  }
-
-  /* ---------- слайдер ---------- */
   var idx = 0;
   var timer = null;
   var paused = false;
@@ -223,10 +114,6 @@
     slides.forEach(function (s, n) { s.classList.toggle('is-active', n === idx); });
     var ds = dotsBox.querySelectorAll('.news-dot');
     for (var n = 0; n < ds.length; n++) ds[n].classList.toggle('is-active', n === idx);
-    var active = slides[idx];
-    if (active && active.dataset.opened !== '1') {
-      closePanels(active);
-    }
   }
 
   function start() {
@@ -234,26 +121,10 @@
     if (COUNT < 2) return;
     timer = setInterval(function () {
       if (paused) return;
-      if (anyPanelOpen()) return;
       go(idx + 1);
     }, INTERVAL);
   }
   function stop() { if (timer) { clearInterval(timer); timer = null; } }
-
-  function anyPanelOpen() {
-    for (var i = 0; i < slides.length; i++) {
-      if (!slides[i].classList.contains('is-active')) continue;
-      var ps = slides[i].querySelectorAll('.news-panel');
-      for (var j = 0; j < ps.length; j++) if (!ps[j].hidden) return true;
-    }
-    return false;
-  }
-
-  function closePanels(slide) {
-    slide.querySelectorAll('.news-panel').forEach(function (p) { p.hidden = true; });
-    slide.querySelectorAll('.news-toggle').forEach(function (b) { b.setAttribute('aria-expanded', 'false'); });
-    slide.dataset.opened = '0';
-  }
 
   slider.addEventListener('mouseenter', function () { paused = true; });
   slider.addEventListener('mouseleave', function () { paused = false; });
@@ -262,12 +133,6 @@
 
   prevBtn.addEventListener('click', function () { go(idx - 1); });
   nextBtn.addEventListener('click', function () { go(idx + 1); });
-
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && slider.matches(':hover')) {
-      slides.forEach(closePanels);
-    }
-  });
 
   /* ---------- видео: грузим iframe только по клику ---------- */
   slider.addEventListener('click', function (e) {
@@ -286,226 +151,9 @@
     box.classList.add('is-playing');
   });
 
-  /* ---------- реакции ---------- */
-  function reactKey(page, emoji) { return page + '|' + emoji; }
-
-  async function loadReactions(slide) {
-    var page = slide.dataset.page;
-    try {
-      var res = await fetch(SUPABASE_URL + '/rest/v1/news_reactions?select=id,page,user_id,emoji&page=eq.' + encodeURIComponent(page), {
-        headers: headers()
-      });
-      if (!res.ok) return;
-      var rows = await res.json();
-      rows.forEach(function (r) {
-        var k = reactKey(r.page, r.emoji);
-        counts[k] = (counts[k] || 0) + 1;
-        if (currentUser && r.user_id === currentUser.id) {
-          myReactions.push({ id: r.id, page: r.page, emoji: r.emoji });
-        }
-      });
-      paintReactions(slide);
-    } catch (e) { console.warn(e); }
-  }
-
-  function paintReactions(slide) {
-    var page = slide.dataset.page;
-    slide.querySelectorAll('.news-reaction').forEach(function (btn) {
-      var em = btn.dataset.emoji;
-      var k = reactKey(page, em);
-      var n = counts[k] || 0;
-      var mine = myReactions.some(function (r) { return r.page === page && r.emoji === em; });
-      btn.classList.toggle('is-mine', mine);
-      btn.querySelector('.news-reaction-n').textContent = n || '';
-    });
-  }
-
-  async function loadComments(slide) {
-    var page = slide.dataset.page;
-    var list = slide.querySelector('.news-comments-list');
-    var num = slide.querySelector('.news-comments-num');
-    try {
-      var res = await fetch(SUPABASE_URL + '/rest/v1/comments?select=id,parent_id,name,body,created_at,user_id,deleted_at,deleted_by'
-        + '&page=eq.' + encodeURIComponent(page) + '&order=created_at.asc', { headers: headers() });
-      if (!res.ok) return;
-      var rows = await res.json();
-      num.textContent = rows.length ? '· ' + rows.length : '';
-      if (!rows.length) {
-        list.innerHTML = '<p class="comment-empty">Пока никто не высказался. Будьте первым.</p>';
-        return;
-      }
-      list.innerHTML = rows.map(function (c) {
-        var isDel = !!c.deleted_at;
-        var canDel = !isDel && currentUser && c.user_id === currentUser.id;
-        var who = c.user_id
-          ? '<a class="comment-author comment-author-link" href="' + BASE + '/u.html?id=' + encodeURIComponent(c.user_id) + '">' + esc(c.name) + '</a>'
-          : '<span class="comment-author">' + esc(c.name) + '</span>';
-        var body = isDel
-          ? '<div class="comment-text comment-text-deleted">' + (c.deleted_by === 'user' ? 'Комментарий удалён автором' : 'Комментарий удалён модератором') + '</div>'
-          : '<div class="comment-text">' + esc(c.body).replace(/\n/g, '<br>') + '</div>';
-        return '<div class="comment' + (isDel ? ' is-deleted' : '') + '" data-id="' + c.id + '">'
-          + '<div class="comment-head">' + who
-          + '<span class="comment-date">' + fmtDate(c.created_at) + '</span>'
-          + (canDel ? '<button type="button" class="comment-del" data-id="' + c.id + '">удалить</button>' : '')
-          + '</div>' + body + '</div>';
-      }).join('');
-    } catch (e) { console.warn(e); }
-  }
-
-  function flashLogin(slide) {
-    var hint = slide.querySelector('.news-login-hint');
-    if (hint) {
-      hint.hidden = false;
-      clearTimeout(hint._t);
-      hint._t = setTimeout(function () { hint.hidden = true; }, 2600);
-    }
-  }
-
-  /* ---------- раскрытие панелей ---------- */
-  slider.addEventListener('click', function (e) {
-    var toggle = e.target.closest('.news-toggle');
-    if (!toggle) return;
-    var slide = toggle.closest('.news-slide');
-    var target = toggle.dataset.target;
-    var panel = slide.querySelector('.news-panel--' + target);
-    var wasOpen = !panel.hidden;
-    closePanels(slide);
-    if (!wasOpen) {
-      panel.hidden = false;
-      toggle.setAttribute('aria-expanded', 'true');
-      slide.dataset.opened = '1';
-      if (target === 'comments') { slide.dataset.commentsLoaded = '1'; loadComments(slide); }
-      if (target === 'reactions' && !slide.dataset.reactionsLoaded) {
-        slide.dataset.reactionsLoaded = '1';
-        loadReactions(slide);
-      }
-    }
-  });
-
-  /* ---------- клик по реакции ---------- */
-  slider.addEventListener('click', async function (e) {
-    var btn = e.target.closest('.news-reaction');
-    if (!btn) return;
-    var slide = btn.closest('.news-slide');
-    if (!currentUser) { flashLogin(slide); return; }
-    var page = slide.dataset.page;
-    var emoji = btn.dataset.emoji;
-    var existing = myReactions.filter(function (r) { return r.page === page && r.emoji === emoji; })[0];
-    btn.disabled = true;
-    try {
-      var token = await authToken();
-      if (existing) {
-        var del = await fetch(SUPABASE_URL + '/rest/v1/news_reactions?id=eq.' + existing.id, {
-          method: 'DELETE', headers: headers({ 'Authorization': 'Bearer ' + token })
-        });
-        if (!del.ok) throw new Error('unreact');
-        myReactions = myReactions.filter(function (r) { return r !== existing; });
-        var k = reactKey(page, emoji);
-        counts[k] = Math.max(0, (counts[k] || 1) - 1);
-      } else {
-        var ins = await fetch(SUPABASE_URL + '/rest/v1/news_reactions', {
-          method: 'POST',
-          headers: headers({ 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json', 'Prefer': 'return=representation' }),
-          body: JSON.stringify({ page: page, user_id: currentUser.id, emoji: emoji })
-        });
-        if (!ins.ok) throw new Error('react');
-        var created = await ins.json();
-        var row = created[0];
-        if (row) myReactions.push({ id: row.id, page: page, emoji: emoji });
-        var k2 = reactKey(page, emoji);
-        counts[k2] = (counts[k2] || 0) + 1;
-      }
-      paintReactions(slide);
-    } catch (err) {
-      console.warn(err);
-    } finally {
-      btn.disabled = false;
-    }
-  });
-
-  /* ---------- удаление комментария ---------- */
-  slider.addEventListener('click', async function (e) {
-    var delBtn = e.target.closest('.news-comments-list .comment-del');
-    if (!delBtn) return;
-    if (!confirm('Удалить комментарий?')) return;
-    var slide = delBtn.closest('.news-slide');
-    delBtn.disabled = true;
-    try {
-      var token = await authToken();
-      var res = await fetch(SUPABASE_URL + '/rest/v1/rpc/delete_comment', {
-        method: 'POST',
-        headers: headers({ 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' }),
-        body: JSON.stringify({ p_id: Number(delBtn.dataset.id) })
-      });
-      var r = await res.json();
-      if (!r.ok) throw new Error(r.error || 'fail');
-      loadComments(slide);
-    } catch (err) { console.warn(err); delBtn.disabled = false; }
-  });
-
-  /* ---------- отправка комментария ---------- */
-  slider.addEventListener('submit', async function (e) {
-    var form = e.target.closest('.news-comment-form');
-    if (!form) return;
-    e.preventDefault();
-    var slide = form.closest('.news-slide');
-    var page = slide.dataset.page;
-    var nameEl = form.querySelector('[name="name"]');
-    var bodyEl = form.querySelector('[name="body"]');
-    var note = form.querySelector('.comment-note');
-    note.textContent = '';
-    var name = nameEl ? nameEl.value.trim() : '';
-    var body = bodyEl.value.trim();
-    if (!currentUser && !name) { note.textContent = 'Введите имя.'; nameEl.focus(); return; }
-    if (body.length < 3) { note.textContent = 'Слишком короткий комментарий.'; bodyEl.focus(); return; }
-    var submit = form.querySelector('.comment-submit');
-    submit.disabled = true;
-    note.textContent = 'Отправляем…';
-    try {
-      var token = await authToken();
-      var res = await fetch(SUPABASE_URL + '/rest/v1/rpc/add_comment', {
-        method: 'POST',
-        headers: headers({ 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' }),
-        body: JSON.stringify({
-          p_page: String(page), p_name: String(name || 'Аноним'),
-          p_body: String(body), p_visitor: String(visitorId())
-        })
-      });
-      if (!res.ok) throw new Error('add_comment: ' + res.status);
-      var r = await res.json();
-      if (!r.ok) {
-        note.textContent = r.error === 'rate' ? 'Слишком часто. Подождите минуту.' : 'Не получилось отправить.';
-        return;
-      }
-      if (!currentUser) localStorage.setItem('atmos_name', name);
-      bodyEl.value = '';
-      note.textContent = r.approved ? 'Отправлено.' : 'Отправлено. Комментарий появится после проверки.';
-      loadComments(slide);
-      if (r.coins && window.showCoinToast) showCoinToast(r.coins, '+' + r.coins + ' за комментарий');
-    } catch (err) {
-      console.warn(err);
-      note.textContent = 'Ошибка отправки.';
-    } finally {
-      submit.disabled = false;
-    }
-  });
-
-  /* ---------- старт ---------- */
-  document.addEventListener('DOMContentLoaded', async function () {
-    var saved = localStorage.getItem('atmos_name');
-    if (saved) {
-      slider.querySelectorAll('.news-comment-form [name="name"]').forEach(function (el) { el.value = saved; });
-    }
-    buildDots();
-    go(0);
-    start();
-    await initUser();
-    slides.forEach(function (s) {
-      s.querySelectorAll('.news-comment-form [name="name"]').forEach(function (el) {
-        if (currentUser) { el.removeAttribute('required'); }
-      });
-    });
-  });
+  buildDots();
+  go(0);
+  start();
 })();
 </script>
 {% endif %}
