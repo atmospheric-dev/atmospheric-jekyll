@@ -3,7 +3,7 @@ layout: news
 type: release
 title: "Новый альбом: Vallendusk «Steadfast»"
 artist: Vallendusk
-release_date: 2026-12-10
+release_date: 2027-01-29
 label: Solistitium Records
 cover: covers/vallendusk.jpg
 description: 29 января 2027 года на Solistitium Records состоится выход нового альбома индонезийской группы Vallendusk.
