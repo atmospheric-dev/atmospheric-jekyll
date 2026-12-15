@@ -1,0 +1,10 @@
+<div class="news-video" data-youtube="{{ include.youtube }}">
+  <div class="news-video-frame">
+    <img class="news-video-poster"
+         src="https://i.ytimg.com/vi/{{ include.youtube }}/hqdefault.jpg"
+         alt="{{ include.title | default: 'Видео' }}" loading="lazy">
+    <button type="button" class="news-video-play" aria-label="Смотреть видео">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+    </button>
+  </div>
+</div>

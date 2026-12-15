@@ -1,0 +1,53 @@
+---
+layout: default
+title: Новости
+description: Анонсы релизов, видео и события сообщества Atmospheric
+---
+<div class="page-head">
+  <div class="wrap">
+    <h1>Новости</h1>
+    <p>Анонсы релизов, видео и то, что происходит в сообществе. Новые — сверху.</p>
+  </div>
+</div>
+
+<div class="wrap">
+  {% assign news_items = site.news | sort: "date" | reverse %}
+  {% if news_items.size == 0 %}
+  <p class="comment-empty">Пока новостей нет.</p>
+  {% endif %}
+  <div class="news-list">
+    {% for item in news_items %}
+    <article class="news-card news-card--{{ item.type | default: 'release' }}">
+      {% if item.type == 'video' %}
+      <div class="news-card-media">
+        {% include news-video.html youtube=item.youtube title=item.title %}
+      </div>
+      {% else %}
+      {% if item.cover %}
+      <a class="news-card-media" href="{{ site.baseurl }}{{ item.url }}">
+        <img src="{{ site.baseurl }}/{{ item.cover }}" alt="{{ item.title }}" loading="lazy">
+      </a>
+      {% endif %}
+      {% endif %}
+      <div class="news-card-body">
+        <p class="news-card-meta">
+          <span class="news-badge news-badge--{{ item.type | default: 'release' }}">
+            {% if item.type == 'video' %}Видео{% else %}Анонс{% endif %}
+          </span>
+          <span class="news-date">{{ item.date | date: "%-d %B %Y" }}</span>
+        </p>
+        <h2 class="news-card-title">
+          <a href="{{ site.baseurl }}{{ item.url }}">{{ item.title }}</a>
+        </h2>
+        {% if item.description %}
+        <p class="news-card-desc">{{ item.description }}</p>
+        {% endif %}
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+
+  <p class="album-back" style="margin-top:32px">
+    <a class="back" href="{{ site.baseurl }}/">← На главную</a>
+  </p>
+</div>

@@ -1,0 +1,51 @@
+---
+layout: default
+---
+<div class="page-head">
+  <div class="wrap">
+    <p class="breadcrumbs">
+      <a href="{{ site.baseurl }}/">Главная</a>
+      <span>/</span>
+      <a href="{{ site.baseurl }}/news.html">Новости</a>
+      <span>/</span>
+      {{ page.title }}
+    </p>
+  </div>
+</div>
+
+<article class="news-page">
+  <div class="wrap">
+    <p class="news-page-date">{{ page.date | date: "%-d %B %Y" }}</p>
+    <h1 class="note-title">{{ page.title }}</h1>
+
+    {% if page.type == 'video' %}
+      {% include news-video.html youtube=page.youtube title=page.title %}
+    {% else %}
+      <div class="news-page-release">
+        {% if page.cover %}
+        <img class="news-page-cover" src="{{ site.baseurl }}/{{ page.cover }}" alt="{{ page.artist }} — {{ page.title }}">
+        {% endif %}
+        <div class="news-page-meta">
+          {% if page.artist %}<p><strong>{{ page.artist }}</strong></p>{% endif %}
+          {% if page.release_date %}<p>Дата релиза: {{ page.release_date | date: "%-d %B %Y" }}</p>{% endif %}
+          {% if page.label %}<p>Лейбл: {{ page.label }}</p>{% endif %}
+          {% if page.link %}<p><a class="about-btn" href="{{ page.link }}" target="_blank" rel="noopener">Слушать</a></p>{% endif %}
+        </div>
+      </div>
+    {% endif %}
+
+    {% if page.description %}
+    <p class="news-page-lead">{{ page.description }}</p>
+    {% endif %}
+
+    <div class="note-body">
+      {{ content }}
+    </div>
+
+    <p class="album-back">
+      <a class="back" href="{{ site.baseurl }}/news.html">← Все новости</a>
+    </p>
+  </div>
+</article>
+
+{% include news-comments.html %}
