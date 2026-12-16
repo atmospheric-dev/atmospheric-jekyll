@@ -10,7 +10,7 @@ genres:
   - atmospheric-black-metal
   - black-metal
   - folk-metal
-cover: covers/askeesi-the-sun-is-yours-barbal-dolash.jpg
+cover: covers/askeesi-the-sun-is-yours-barbal-dolash.jpeg
 bandcamp_id: ""
 bandcamp_url: https://askeesiofficial.bandcamp.com/album/the-sun-is-yours-barbal-dolash
 featured: true
