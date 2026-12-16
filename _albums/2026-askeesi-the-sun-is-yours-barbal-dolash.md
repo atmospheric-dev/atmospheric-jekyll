@@ -3,7 +3,7 @@ layout: album
 title: "Მზე შენია, ბარბალ დოლაშ! (The Sun Is Yours, Barbal Dolash!)"
 artist: Askeesi
 year: 2026
-date: 2026-12-18
+date: 2026-12-16
 country: Грузия
 label: Solistitium Records
 genres:
