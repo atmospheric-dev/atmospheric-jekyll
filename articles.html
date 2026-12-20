@@ -13,15 +13,19 @@ title: Статьи
     {% assign items = site.articles | sort: "date" | reverse %}
 
     {% if items.size > 0 %}
-    <div class="cards">
+    <div class="cards article-cards">
       {% for item in items %}
       <a class="card" href="{{ site.baseurl }}{{ item.url }}">
         {% if item.photo %}
-        <img class="card-cover" src="{{ site.baseurl }}/{{ item.photo }}" alt="{{ item.title }}" loading="lazy">
+        <span class="card-cover-wrap">
+          <img class="card-cover" src="{{ site.baseurl }}/{{ item.photo }}" alt="{{ item.title }}" loading="lazy">
+        </span>
         {% endif %}
-        <h3>{{ item.title }}</h3>
-        <p class="card-meta">{{ item.date | date: "%d.%m.%Y" }}{% if item.author %} · {{ item.author }}{% endif %}</p>
-        {% if item.description %}<p>{{ item.description }}</p>{% endif %}
+        <div class="card-text">
+          <h3>{{ item.title }}</h3>
+          <p class="card-meta">{{ item.date | date: "%d.%m.%Y" }}{% if item.author %} · {{ item.author }}{% endif %}</p>
+          {% if item.description %}<p>{{ item.description }}</p>{% endif %}
+        </div>
       </a>
       {% endfor %}
     </div>

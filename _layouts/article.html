@@ -2,32 +2,46 @@
 layout: default
 ---
 
-<article class="article">
+{% assign cover_src = '' %}
+{% if page.photo %}{% include cover-url.html item=page %}{% elsif page.cover %}{% include cover-url.html item=page %}{% endif %}
+{% assign has_article_cover = false %}
+{% if cover_src != '' %}{% assign has_article_cover = true %}{% endif %}
 
-  <p class="breadcrumbs">
-    <a href="{{ site.baseurl }}/articles.html">Статьи</a>
-    <span>→</span>
-    {{ page.title }}
-  </p>
+<article class="article{% if has_article_cover %} article--has-cover{% endif %}">
 
-  <header class="article-head">
-    <h1 class="article-title">{{ page.title }}</h1>
-    {% include views.html %}
-    {% if page.subtitle %}
-    <p class="article-subtitle">{{ page.subtitle }}</p>
-    {% endif %}
-    <p class="article-meta">
-      {% if page.date %}{{ page.date | date: "%d.%m.%Y" }}{% endif %}
-      {% if page.author %} · {{ page.author }}{% endif %}
-    </p>
-  </header>
-
-  <div class="article-body">
-    {{ content }}
+  {% if has_article_cover %}
+  <div class="article-cover">
+    <img src="{{ cover_src }}" alt="{{ page.title }}">
+    <div class="article-cover-fade"></div>
   </div>
+  {% endif %}
 
-  {% include related.html %}
+  <div class="article-inner">
+    <p class="breadcrumbs">
+      <a href="{{ site.baseurl }}/articles.html">Статьи</a>
+      <span>→</span>
+      {{ page.title }}
+    </p>
 
-  <p class="album-back"><a class="back" href="{{ site.baseurl }}/articles.html">← Все статьи</a></p>
+    <header class="article-head">
+      <h1 class="article-title">{{ page.title }}</h1>
+      {% include views.html %}
+      {% if page.subtitle %}
+      <p class="article-subtitle">{{ page.subtitle }}</p>
+      {% endif %}
+      <p class="article-meta">
+        {% if page.date %}{{ page.date | date: "%d.%m.%Y" }}{% endif %}
+        {% if page.author %} · {{ page.author }}{% endif %}
+      </p>
+    </header>
+
+    <div class="article-body">
+      {{ content }}
+    </div>
+
+    {% include related.html %}
+
+    <p class="album-back"><a class="back" href="{{ site.baseurl }}/articles.html">← Все статьи</a></p>
+  </div>
 
 </article>
