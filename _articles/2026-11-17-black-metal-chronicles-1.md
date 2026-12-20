@@ -2,7 +2,7 @@
 layout: article
 title: "Black Metal Chronicles №1. Наследие, которое продолжается…"
 date: 2026-11-17
-author: Никита
+author: Никита Антонов
 genres:
   - black-metal
   - black-thrash
