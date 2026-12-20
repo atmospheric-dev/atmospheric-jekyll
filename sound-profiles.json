@@ -20,5 +20,6 @@
   "2026-oerheks-de-stroom": { "v": [7, 8, 3, 3], "artist": "Oerheks", "title": "De Stroom", "cover": "covers/oerheks-de-stroom.jpg" },
   "2026-askeesi-the-sun-is-yours-barbal-dolash": { "v": [6, 9, 4, 8], "artist": "Askeesi", "title": "The Sun Is Yours, Barbal Dolash!", "cover": "covers/askeesi-the-sun-is-yours-barbal-dolash.jpg" },
   "2026-druadan-forest-north": { "v": [3, 9, 2, 8], "artist": "Druadan Forest", "title": "North", "cover": "covers/druadan-forest-north.jpg" },
+  "2026-kaikkivaltias-yxi": { "v": [7, 3, 7, 2], "artist": "Kaikkivaltias", "title": "YXI", "cover": "covers/kaikkivaltias-yxi.jpg" },
   "2026-slava-zima-smiarotny": { "v": [8, 5, 7, 9], "artist": "Slava Zima", "title": "Smiarotny", "cover": "covers/slava-zima-smiarotny.jpg" }
 }
