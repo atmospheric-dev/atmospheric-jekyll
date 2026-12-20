@@ -85,6 +85,39 @@ layout: default
           src="https://music.yandex.ru/iframe/album/{{ page.yandex_album }}">
         </iframe>
       </div>
+      {% elsif page.vk_playlist %}
+      {% assign vk_parts = page.vk_playlist | split: "_" %}
+      {% if vk_parts.size > 1 %}
+      {% assign vk_path = vk_parts[0] | split: "/" %}
+      {% assign vk_owner = vk_path.last %}
+      {% assign vk_list = vk_parts[1] %}
+      <div class="album-player">
+        <p class="album-player-label">Слушать</p>
+        <div id="vk_playlist_{{ vk_owner }}_{{ vk_list }}"></div>
+      </div>
+      <script type="text/javascript">
+        (function() {
+          function init() {
+            if (!window.VK || !VK.Widgets || !VK.Widgets.Playlist) return;
+            var el = document.getElementById("vk_playlist_{{ vk_owner }}_{{ vk_list }}");
+            if (el && !el.getAttribute("data-vk")) {
+              el.setAttribute("data-vk", "1");
+              VK.Widgets.Playlist("vk_playlist_{{ vk_owner }}_{{ vk_list }}", {{ vk_owner }}, {{ vk_list }}, "", {});
+            }
+          }
+          if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", init);
+          } else {
+            init();
+          }
+        }());
+      </script>
+      {% else %}
+      <div class="album-player">
+        <p class="album-player-label">Слушать</p>
+        <p class="playlist-link"><a href="{{ page.vk_playlist }}" target="_blank" rel="noopener">Слушать во ВКонтакте</a></p>
+      </div>
+      {% endif %}
       {% endif %}
     </div>
 
