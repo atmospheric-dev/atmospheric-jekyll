@@ -78,7 +78,7 @@ permalink: /diary.html
   </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+{% include supabase-js.html %}
 <script src="{{ site.baseurl }}/assets/js/sound-test.js"></script>
 <script>
 (function () {
@@ -480,9 +480,7 @@ permalink: /diary.html
 
   /* ---------- запуск ---------- */
 
-  var sb = (window.supabase && typeof window.supabase.createClient === 'function')
-    ? window.supabase.createClient(BASE, KEY)
-    : null;
+  var sb = window.__atm || null;
 
   window.__sb = sb;
 

@@ -532,7 +532,7 @@ layout: default
   
 </main>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+{% include supabase-js.html %}
 <script>
 (function(){
   var SUPABASE_URL = 'https://ojqefhakkmwmztxplcqv.supabase.co';
@@ -547,7 +547,7 @@ layout: default
   var img = a.querySelector('.profile-icon-img');
 
   try{
-    var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    var sb = window.__atm;
     sb.auth.getSession().then(function(s){
       var user = s && s.data && s.data.session && s.data.session.user;
       if(!user) return;

@@ -118,10 +118,7 @@ description: "31 день — 31 тёмный альбом. Один альбо�
   }
 
   function getClient() {
-    if (!window.supabase || typeof window.supabase.createClient !== 'function') return null;
-    if (window.__atm) return window.__atm;
-    window.__atm = window.supabase.createClient(URL_, KEY_);
-    return window.__atm;
+    return window.__atm || null;
   }
 
   function waitClient() {

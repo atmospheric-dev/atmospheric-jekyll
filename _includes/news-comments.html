@@ -1,3 +1,4 @@
+{% include supabase-js.html %}
 <section class="comments news-comments news-page-comments" data-page="{{ page.url | default: '/news/' }}">
   <h2 class="comments-title">
     Реакции<span class="comments-count"><span class="news-comments-num"></span></span>
@@ -72,15 +73,11 @@
 
   async function initUser() {
     var tries = 0;
-    while (!(window.__atm || window.supabase) && tries < 60) {
+    while (!window.__atm && tries < 60) {
       await new Promise(function (r) { setTimeout(r, 50); });
       tries++;
     }
-    if (window.__atmClient) sb = window.__atmClient();
-    else if (window.__atm) sb = window.__atm;
-    else if (window.supabase && typeof window.supabase.createClient === 'function') {
-      sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-    }
+    sb = window.__atmClient ? window.__atmClient() : window.__atm;
     if (!sb) return;
     try {
       var s = await sb.auth.getSession();

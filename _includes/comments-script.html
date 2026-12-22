@@ -1,4 +1,4 @@
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+{% include supabase-js.html %}
 <script>
 (function () {
   var SUPABASE_URL = 'https://ojqefhakkmwmztxplcqv.supabase.co';
@@ -65,12 +65,12 @@
 
   async function initUser() {
     var tries = 0;
-    while (!window.supabase && tries < 40) {
+    while (!window.__atm && tries < 40) {
       await new Promise(function (r) { setTimeout(r, 50); });
       tries++;
     }
-    if (!window.supabase) return;
-    sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    if (!window.__atm) return;
+    sb = window.__atm;
     try {
       var s = await sb.auth.getSession();
       currentUser = (s && s.data && s.data.session && s.data.session.user) || null;

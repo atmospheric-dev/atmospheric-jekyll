@@ -178,7 +178,7 @@ permalink: /u.html
   </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+{% include supabase-js.html %}
 <script>
 (function(){
   var SUPABASE_URL = 'https://ojqefhakkmwmztxplcqv.supabase.co';
@@ -218,7 +218,7 @@ permalink: /u.html
   var uid    = params.get('id');
   var name   = params.get('name');
 
-  var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  var sb = window.__atm;
 
   /* ================= МОНЕТКА ================= */
 
