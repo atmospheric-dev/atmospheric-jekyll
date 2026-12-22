@@ -22,7 +22,7 @@ permalink: /reset.html
   </form>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+{% include supabase-js.html %}
 <script>
 (function(){
   var SUPABASE_URL = 'https://ojqefhakkmwmztxplcqv.supabase.co';
@@ -36,7 +36,7 @@ permalink: /reset.html
   var pass2 = document.getElementById('r-pass2');
   var note = document.getElementById('r-note');
 
-  var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  var sb = window.__atm;
 
   function showBad(){
     wait.hidden = true;

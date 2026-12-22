@@ -1,0 +1,15 @@
+<script src="{{ site.baseurl }}/assets/js/supabase.js"></script>
+<script>
+(function () {
+  if (window.__atm) return;
+  var lib = window.supabaseLib || window.supabase;
+  if (lib && typeof lib.createClient === 'function') {
+    window.supabaseLib = lib;
+    window.__atm = lib.createClient(
+      'https://ojqefhakkmwmztxplcqv.supabase.co',
+      'sb_publishable_AKddWEkn4NKRScV70we-dg_HDeKR-yZ'
+    );
+  }
+  window.supabase = window.__atm || window.supabase || null;
+})();
+</script>

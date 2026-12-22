@@ -36,12 +36,12 @@ permalink: /moderation.html
   </div>
 </article>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+{% include supabase-js.html %}
 <script>
 (function () {
   var SB_URL = 'https://ojqefhakkmwmztxplcqv.supabase.co';
   var SB_KEY = 'sb_publishable_AKddWEkn4NKRScV70we-dg_HDeKR-yZ';
-  var sb = window.__atm || (window.__atm = window.supabase.createClient(SB_URL, SB_KEY));
+  var sb = window.__atm;
 
   var items = [];
   var filter = 'pending';

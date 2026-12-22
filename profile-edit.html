@@ -204,13 +204,13 @@ permalink: /profile-edit.html
   </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+{% include supabase-js.html %}
 <script>
 (function(){
   var SUPABASE_URL = 'https://ojqefhakkmwmztxplcqv.supabase.co';
   var SUPABASE_KEY = 'sb_publishable_AKddWEkn4NKRScV70we-dg_HDeKR-yZ';
 
-  var sb   = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  var sb   = window.__atm;
   var base = '{{ site.baseurl }}';
 
   var GOBLINS = [
