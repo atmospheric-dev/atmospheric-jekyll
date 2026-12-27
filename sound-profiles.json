@@ -24,5 +24,6 @@
   "2026-skagos-stricken": { "v": [6, 9, 5, 7], "artist": "Skagos", "title": "Stricken", "cover": "covers/skagos-stricken.jpg" },
   "2026-vafurlogi-gneisti-af-eldi-guds": { "v": [8, 4, 7, 6], "artist": "Vafurlogi", "title": "Gneisti Af Eldi Guðs", "cover": "covers/vafurlogi-gneisti-af-eldi-guds.jpg" },
   "2026-mania-scream-fallen": { "v": [6, 5, 4, 6], "artist": "Mania Scream", "title": "Fallen", "cover": "covers/mania-scream-fallen.jpg" },
+  "2026-mol-dreamcrush": { "v": [6, 8, 7, 1], "artist": "MØL", "title": "Dreamcrush", "cover": "covers/mol-dreamcrush.jpg" },
   "2026-slava-zima-smiarotny": { "v": [8, 5, 7, 9], "artist": "Slava Zima", "title": "Smiarotny", "cover": "covers/slava-zima-smiarotny.jpg" }
 }
