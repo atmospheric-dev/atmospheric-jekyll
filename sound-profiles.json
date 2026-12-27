@@ -22,5 +22,6 @@
   "2026-druadan-forest-north": { "v": [3, 9, 2, 8], "artist": "Druadan Forest", "title": "North", "cover": "covers/druadan-forest-north.jpg" },
   "2026-kaikkivaltias-yxi": { "v": [7, 3, 7, 2], "artist": "Kaikkivaltias", "title": "YXI", "cover": "covers/kaikkivaltias-yxi.jpg" },
   "2026-skagos-stricken": { "v": [6, 9, 5, 7], "artist": "Skagos", "title": "Stricken", "cover": "covers/skagos-stricken.jpg" },
+  "2026-vafurlogi-gneisti-af-eldi-guds": { "v": [8, 4, 7, 6], "artist": "Vafurlogi", "title": "Gneisti Af Eldi Guðs", "cover": "covers/vafurlogi-gneisti-af-eldi-guds.jpg" },
   "2026-slava-zima-smiarotny": { "v": [8, 5, 7, 9], "artist": "Slava Zima", "title": "Smiarotny", "cover": "covers/slava-zima-smiarotny.jpg" }
 }
