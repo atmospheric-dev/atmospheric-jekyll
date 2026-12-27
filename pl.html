@@ -1,0 +1,54 @@
+---
+layout: default
+title: Подборка
+permalink: /pl.html
+---
+
+<div class="plb plb-page" id="pl-page">
+  <p class="plb-note" id="pl-loading" hidden>Загружаем подборку…</p>
+
+  <div class="plb-page-head" id="pl-head" hidden>
+    <span class="plb-hero-tag">Подборка</span>
+    <span class="plb-page-date" id="pl-date"></span>
+    <div class="plb-page-actions">
+      <a class="plb-btn" id="pl-edit" href="{{ site.baseurl }}/playlist-builder.html" hidden>Собрать похожую</a>
+      <button class="plb-btn ghost" id="pl-delete" type="button" hidden>Удалить подборку</button>
+      <a class="plb-btn" id="pl-back" href="{{ site.baseurl }}/playlist-builder.html">Конструктор</a>
+    </div>
+    <a class="plb-author" id="pl-author" href="#" hidden></a>
+  </div>
+
+  <div class="plb-result" id="plb-result" hidden>
+    <div class="plb-hero">
+      <img id="plb-hero-img" src="" alt="" hidden>
+      <div class="plb-hero-text">
+        <h2 id="plb-hero-title"></h2>
+        <p id="plb-hero-meta"></p>
+      </div>
+    </div>
+
+    <div class="plb-player">
+      <button class="plb-play" id="plb-play" type="button" aria-label="Играть"></button>
+      <button class="plb-nav" id="plb-prev" type="button" aria-label="Предыдущий трек">‹</button>
+      <button class="plb-nav" id="plb-next" type="button" aria-label="Следующий трек">›</button>
+      <div class="plb-prog">
+        <span id="plb-prog-cur">0:00</span>
+        <div class="plb-prog-track" id="plb-prog-track"><div class="plb-prog-fill" id="plb-prog-fill"></div></div>
+        <span id="plb-prog-dur">—</span>
+      </div>
+    </div>
+
+    <div class="plb-frame" id="plb-frame" hidden></div>
+    <p class="plb-now" id="plb-now"></p>
+    <ol class="plb-tracks" id="plb-tracks"></ol>
+
+    <div class="plb-foot">
+      <div class="plb-actions">
+        <button class="plb-btn" id="plb-share" type="button">Скопировать ссылку</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>window.ATMOSPHERIC_BASE = '{{ site.baseurl }}';</script>
+<script src="{{ site.baseurl }}/assets/js/playlist-builder.js"></script>
