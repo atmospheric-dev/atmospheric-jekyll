@@ -15,7 +15,6 @@ permalink: /u.html
       <button class="u-action" id="u-act-reviews" type="button">Рецензии</button>
       <button class="u-action" id="u-act-stats" type="button">Статистика</button>
       <a class="u-action" id="u-act-edit" href="{{ site.baseurl }}/profile-edit.html" hidden>Редактировать</a>
-      <a class="u-action" id="u-act-playlists" href="{{ site.baseurl }}/playlist-builder.html" hidden>Собрать подборку</a>
     </div>
 
     <div class="u-hero" id="u-hero">
@@ -370,11 +369,9 @@ permalink: /u.html
     var diary = document.getElementById('u-act-diary');
     var edit  = document.getElementById('u-act-edit');
     var revs  = document.getElementById('u-act-reviews');
-    var pls   = document.getElementById('u-act-playlists');
 
     if(diary) diary.hidden = !mine;
     if(edit)  edit.hidden  = !mine;
-    if(pls)   pls.hidden   = !mine;
     if(revs)  revs.textContent = mine ? 'Мои рецензии' : 'Рецензии';
   }
 
