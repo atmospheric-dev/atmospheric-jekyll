@@ -33,7 +33,11 @@ jobs:
 
       - name: Setup Pages
         uses: actions/configure-pages@v4
-
+        
+      - name: Fetch Bandcamp track ids
+        run: |
+          python3 tools/fetch_bandcamp_tracks.py || echo "Bandcamp не ответил — играем через iframe-фолбэк"
+          
       - name: Build
         run: |
           jekyll build --trace
