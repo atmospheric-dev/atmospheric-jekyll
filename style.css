@@ -8482,8 +8482,8 @@ header .pulse{
 .plb-nav{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--text-dim);font:inherit;font-size:18px;line-height:1;display:grid;place-items:center;cursor:pointer;flex:none;padding:0 0 2px;}
 .plb-nav:hover{border-color:var(--accent);color:var(--accent);}
 .plb-prog-track.is-live .plb-prog-fill{background:var(--accent);}
-.plb-frame{position:relative;z-index:1;margin:12px 0 0;}
-.plb-frame iframe{display:block;width:100%;max-width:480px;height:120px;border:0;border-radius:3px;background:#141211;opacity:.92;}
+.plb-frame{position:fixed;left:-9999px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;z-index:-1;}
+.plb-frame iframe{display:block;width:1px;height:1px;border:0;opacity:0;pointer-events:none;}
 .plb-track{padding-left:12px;}
 .plb-track.is-cur{cursor:default;}
 .plb-tracks{user-select:none;}
@@ -8517,5 +8517,4 @@ header .pulse{
   .plb-slider .pole{display:none;}
   .plb-page-head{padding-top:18px;}
   .plb-page-actions{margin-left:0;}
-  .plb-frame iframe{max-width:none;}
 }

@@ -59,6 +59,7 @@
   var iframe = null;
   var iframeTimer = null;
   var iframeStartedAt = 0;
+  var iframeOffset = 0;   /* на сколько секунд сдвинуть старт iframe при перемотке */
   var iframeDuration = 0;
   var playing = false;
   var playingIndex = -1;
@@ -233,14 +234,23 @@
   }
   var tracksBusy = {};
 
-  /* назначить треки из кэша элементам подборки и перерисовать список */
+  /* назначить каждому элементу подборки его собственный трек из кэша */
   function bindTracks(items) {
     var changed = false;
     (items || []).forEach(function (it) {
       var a = albumsByKey[it.key];
       if (!a) return;
-      if (a.tracks && a.tracks.length) return;
-      var tr = resolveTrack(it, a);
+      var list = albumTracks(a);
+      if (!list.length) return;
+      var tr = null;
+      if (it.track && it.track.id) {
+        for (var i = 0; i < list.length; i++) if (String(list[i].id) === String(it.track.id)) { tr = list[i]; break; }
+      }
+      if (!tr && it.track && it.track.n) {
+        var n = Number(it.track.n);
+        for (var j = 0; j < list.length; j++) if (Number(list[j].n) === n) { tr = list[j]; break; }
+      }
+      if (!tr && !it.track) tr = list[0];
       if (tr && tr !== it.track) { it.track = tr; changed = true; }
     });
     return changed;
@@ -393,6 +403,7 @@
           }
           state[field].push(val);
         }
+        b.classList.toggle('is-on', state[field].indexOf(val) !== -1);
         refreshBuilder();
       });
       box.appendChild(b);
@@ -568,7 +579,7 @@
 
   /* ---------- результат и плеер ---------- */
 
-  /* есть ли у элемента реальные данные трека (из JSON) или его название известно из кэша */
+  /* есть ли у элемента собственные данные трека (из JSON или привязанные из кэша по id) */
   function hasOwnTrack(it) {
     var t = it && it.track;
     if (!t) return false;
@@ -581,19 +592,25 @@
     return (tr && tr.title) || '';
   }
 
-  /* трек подборки для плеера: если у item нет трека (json без tracks), берём первый трек альбома из кэша */
+  /* трек подборки для плеера: сам элемент, если у него есть данные; иначе ищем
+     в кэше альбома трек с тем же id (или по позиции n). Первый попавшийся трек
+     подставлять нельзя — тогда все строки показывают одно и то же название. */
   function resolveTrack(it, a) {
     var t = it && it.track;
-    if (t && t.src) return t;
     var list = albumTracks(a);
-    if (list.length) {
-      if (t && t.id) {
-        var all = (a && a.tracks && a.tracks.length) ? a.tracks : list;
-        for (var i = 0; i < all.length; i++) if (all[i].id === t.id) return all[i];
+    if (!list.length) return hasOwnTrack(it) ? t : null;
+    if (t) {
+      if (t.id) {
+        for (var i = 0; i < list.length; i++) if (String(list[i].id) === String(t.id)) return list[i];
       }
-      return list[0];
+      if (t.n) {
+        var n = Number(t.n);
+        for (var j = 0; j < list.length; j++) if (Number(list[j].n) === n) return list[j];
+      }
+      if (t.src) return t;
+      return null;
     }
-    return hasOwnTrack(it) ? t : null;
+    return list[0];
   }
 
   /* данные трека для строки списка: только явно известные (из json или привязанные из кэша) */
@@ -770,6 +787,11 @@
       '/size=large/bgcol=0d0c0b/linkcol=b08e5a/tracklist=false/artwork=none/transparent=true/';
   }
 
+  /* текущая позиция для iframe-режима: реальный старт + оффсет перемотки */
+  function iframePosition() {
+    return iframeOffset + (playing ? (Date.now() - iframeStartedAt) / 1000 : 0);
+  }
+
   function clearPlayer() {
     playing = false;
     playingIndex = -1;
@@ -783,7 +805,8 @@
       try { iframe.src = 'about:blank'; } catch (e) {}
       iframe = null;
     }
-    if (el.frameBox) { el.frameBox.textContent = ''; el.frameBox.hidden = true; }
+    iframeOffset = 0;
+    if (el.frameBox) { el.frameBox.textContent = ''; el.frameBox.hidden = true; el.frameBox.classList.remove('is-live'); }
     if (el.loadingTrack) el.loadingTrack.hidden = true;
     document.body.classList.remove('plb-playing');
   }
@@ -835,8 +858,9 @@
   }
 
   function iframeTick() {
-    if (!playing || mode !== 'iframe' || !iframe) return;
-    var cur = (Date.now() - iframeStartedAt) / 1000;
+    if (mode !== 'iframe' || !iframe) return;
+    if (!playing) return;
+    var cur = iframePosition();
     updateProgress(Math.min(cur, iframeDuration), iframeDuration);
     if (cur >= iframeDuration) {
       if (current < state.items.length - 1) playIndex(current + 1);
@@ -846,18 +870,23 @@
     iframeTimer = setTimeout(iframeTick, 1000);
   }
 
-  function startIframe(it, a) {
-    clearPlayer();
+  function startIframe(it, a, startAt, keepOffset) {
+    var at = Math.max(0, Number(startAt) || 0);
+    var keep = !!keepOffset;
+    if (!keep) clearPlayer();
     mode = 'iframe';
 
     if (el.frameBox) {
       el.frameBox.hidden = false;
+      el.frameBox.classList.add('is-live');
       el.frameBox.textContent = '';
       var f = document.createElement('iframe');
       f.src = iframeSrc(a, it.track);
       f.setAttribute('allow', 'autoplay');
       f.setAttribute('frameborder', '0');
       f.setAttribute('seamless', '');
+      f.tabIndex = -1;
+      f.setAttribute('aria-hidden', 'true');
       f.title = (a.artist || '') + ' — ' + trackTitle(it, a);
       el.frameBox.appendChild(f);
       iframe = f;
@@ -870,8 +899,9 @@
 
     var dur = Number((it.track && it.track.dur) || (resolveTrack(it, a) || {}).dur) || 0;
     iframeDuration = dur || 240;
+    iframeOffset = at;
     iframeStartedAt = Date.now();
-    updateProgress(0, iframeDuration);
+    updateProgress(at, iframeDuration);
 
     clearIframeTimer();
     iframeTimer = setTimeout(iframeTick, 1000);
@@ -906,7 +936,16 @@
           setPlayIcon(false); markCurrent();
           document.body.classList.remove('plb-playing');
         } else {
-          stopPlayback();
+          var pausedAt = iframeOffset + (Date.now() - iframeStartedAt) / 1000;
+          playing = false;
+          clearIframeTimer();
+          if (iframe) { try { iframe.src = 'about:blank'; } catch (e) {} }
+          iframe = null;
+          if (el.frameBox) { el.frameBox.textContent = ''; el.frameBox.hidden = true; }
+          iframeOffset = pausedAt;
+          updateProgress(pausedAt, iframeDuration);
+          setPlayIcon(false); markCurrent();
+          document.body.classList.remove('plb-playing');
         }
         return;
       }
@@ -917,6 +956,10 @@
         document.body.classList.add('plb-playing');
         return;
       }
+      /* iframe на паузе: перезапускаем с сохранённой позиции */
+      var resumeAt = iframeOffset || 0;
+      startIframe(it, a, resumeAt, false);
+      return;
     }
 
     clearPlayer();
@@ -943,13 +986,35 @@
   }
 
   function seek(e) {
-    if (!audio || mode !== 'audio' || !el.progTrack) return;
+    if (!el.progTrack || current < 0) return;
     var rect = el.progTrack.getBoundingClientRect();
     var x = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
     var pct = Math.max(0, Math.min(1, x / rect.width));
-    if (audio.duration) {
-      audio.currentTime = pct * audio.duration;
-      updateProgress(audio.currentTime, audio.duration);
+    if (mode === 'audio' && audio) {
+      if (audio.duration) {
+        audio.currentTime = pct * audio.duration;
+        updateProgress(audio.currentTime, audio.duration);
+      }
+      return;
+    }
+    /* iframe не умеет перематываться: перезапускаем плеер с нужной позиции */
+    if (mode === 'iframe' && iframeDuration) {
+      var it = state.items[current];
+      var a = albumsByKey[it.key];
+      if (!a) return;
+      var at = pct * iframeDuration;
+      var wasPlaying = playing;
+      startIframe(it, a, at, false);
+      if (!wasPlaying) {
+        iframeOffset = at;
+        playing = false;
+        clearIframeTimer();
+        if (iframe) { try { iframe.src = 'about:blank'; } catch (e2) {} iframe = null; }
+        if (el.frameBox) { el.frameBox.textContent = ''; el.frameBox.hidden = true; }
+        setPlayIcon(false); markCurrent();
+        document.body.classList.remove('plb-playing');
+        updateProgress(at, iframeDuration);
+      }
     }
   }
 
