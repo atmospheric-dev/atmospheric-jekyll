@@ -1,138 +1,165 @@
 # Треки Bandcamp для конструктора плейлиста.
 # Генерируется скриптом tools/fetch_bandcamp_tracks.py — руками не править.
-# Ссылки (url) подписаны и протухают: перезапускайте скрипт раз в 2–3 недели.
-# Пока url пуст — плеер играет трек через официальный iframe Bandcamp.
+# Здесь хранятся только id, номера, названия и длительности треков (не протухают).
+# В браузере плеер играет трек через официальный одиночный iframe Bandcamp
+# (album=ID/track=TID) — без кнопок переключения треков альбома.
 
 "2026-archvile-king-aux-heures-desesperees":
   artist: "Archvile King"
   title: "Aux Heures Désespérées"
   bandcamp_id: "2513723100"
   tracks: []
+
 "2026-askeesi-the-sun-is-yours-barbal-dolash":
   artist: "Askeesi"
   title: "Მზე შენია, ბარბალ დოლაშ! (The Sun Is Yours, Barbal Dolash!)"
   bandcamp_id: "862465831"
   tracks: []
+
 "2026-bonjour-tristesse-disaster-triumphant":
   artist: "Bonjour Tristesse"
   title: "Disaster Triumphant"
   bandcamp_id: "1134782024"
   tracks: []
+
 "2026-bosco-sacro-inhabit":
   artist: "Bosco Sacro"
   title: "Inhabit"
   bandcamp_id: "36331928"
   tracks: []
+
 "2026-brat-manslayer":
   artist: "BRAT"
   title: "Manslayer"
   bandcamp_id: "4105252610"
   tracks: []
+
 "2026-cloudy-skies-bury-me-beneath-the-stars":
   artist: "Cløudy Skies"
   title: "Bury Me Beneath the Stars"
   bandcamp_id: "4170729763"
   tracks: []
+
 "2026-enterre-vivant-kurogoku":
   artist: "Enterré Vivant"
   title: "Kurogoku (黒獄)"
   bandcamp_id: "1734095923"
   tracks: []
+
 "2026-gate-sigil":
   artist: "Gåte"
   title: "Sigil"
   bandcamp_id: "2367744371"
   tracks: []
+
 "2026-heilung-sagas":
   artist: "Heilung"
   title: "Sagas"
   bandcamp_id: "2129455323"
   tracks: []
+
 "2026-kaikkivaltias-yxi":
   artist: "Kaikkivaltias"
   title: "YXI"
   bandcamp_id: "868544408"
   tracks: []
+
 "2026-mania-scream-fallen":
   artist: "Mania Scream"
   title: "Fallen"
   bandcamp_id: "211022301"
   tracks: []
+
 "2026-mgla-traitors-to-the-human-cause":
   artist: "Mgła"
   title: "Traitors to the Human Cause"
   bandcamp_id: "1095525850"
   tracks: []
+
 "2026-mol-dreamcrush":
   artist: "MØL"
   title: "Dreamcrush"
   bandcamp_id: "438089893"
   tracks: []
+
 "2026-nordjevel-damnous":
   artist: "Nordjevel"
   title: "Damnous"
   bandcamp_id: "4212395009"
   tracks: []
+
 "2026-oakenthrone-ad-silvam":
   artist: "Oakenthrone"
   title: "Ad Silvam"
   bandcamp_id: "730370801"
   tracks: []
+
 "2026-oerheks-de-stroom":
   artist: "Oerheks"
   title: "De Stroom"
   bandcamp_id: "2154127174"
   tracks: []
+
 "2026-olshanoe-kraevedenie":
   artist: "Olshanoe"
   title: "Краеведение"
   bandcamp_id: "13448730"
   tracks: []
+
 "2026-ranova-izluchina":
   artist: "Ранова"
   title: "Излучина"
   bandcamp_id: "877051366"
   tracks: []
+
 "2026-rosetta-temporal-lapse":
   artist: "Rosetta"
   title: "Temporal Lapse"
   bandcamp_id: "728347445"
   tracks: []
+
 "2026-saor-caledonia":
   artist: "Saor"
   title: "Caledonia"
   bandcamp_id: "3542894429"
   tracks: []
+
 "2026-skagos-stricken":
   artist: "Skagos"
   title: "Stricken"
   bandcamp_id: "3685953931"
   tracks: []
+
 "2026-slava-zima-smiarotny":
   artist: "Slava Zima"
   title: "Smiarotny"
   bandcamp_id: "2557113205"
   tracks: []
+
 "2026-somn-consecration":
   artist: "Somn"
   title: "Consecration"
   bandcamp_id: "3454473040"
   tracks: []
+
 "2026-thy-catafalque-xiii-sarga-erdo":
   artist: "Thy Catafalque"
   title: "XIII: Särga erdö"
   bandcamp_id: "4067902578"
   tracks: []
+
 "2026-vafurlogi-gneisti-af-eldi-guds":
   artist: "Vafurlogi"
   title: "Gneisti Af Eldi Guðs"
   bandcamp_id: "3078306816"
   tracks: []
+
 "2026-wayfarer-riders-of-the-setting-sun":
   artist: "Wayfarer"
   title: "Riders Of The Setting Sun"
   bandcamp_id: "3062985372"
   tracks: []
+
 "2026-yrja-basalt-towers":
   artist: "Yrja"
   title: "Basalt Towers"

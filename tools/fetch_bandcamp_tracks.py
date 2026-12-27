@@ -64,17 +64,48 @@ def to_https(url):
     return "https://" + url[7:] if url.startswith("http://") else url
 
 
-def fetch_tracks(album):
-    data = fetch_json(API.format(id=album["bandcamp_id"]))
+def fetch_tracks_html(album):
+    """Фолбэк: вытащить треки из data-tralbum на странице альбома (API из CI может отдавать 403)."""
+    url = "https://bandcamp.com/album/" + album["bandcamp_id"]
+    req = urllib.request.Request(url, headers={"User-Agent": UA})
+    with urllib.request.urlopen(req, timeout=25) as resp:
+        html = resp.read().decode("utf-8", "replace")
+    m = re.search(r'data-tralbum="([^"]+)"', html)
+    if not m:
+        return []
+    import html as htmllib
+    blob = json.loads(htmllib.unescape(m.group(1)))
     out = []
-    for i, t in enumerate(data.get("tracks") or [], 1):
+    for i, t in enumerate(blob.get("trackinfo") or [], 1):
+        title = (t.get("title") or "").strip()
+        dur = t.get("duration") or 0
+        out.append({
+            "id": str(t.get("id") or t.get("track_id") or ""),
+            "track_num": t.get("track_num") or i,
+            "title": title,
+            "duration": round(float(dur or 0), 1) if isinstance(dur, (int, float)) else 0.0,
+            "url": "",
+        })
+    return out
+
+
+def fetch_tracks(album):
+    try:
+        data = fetch_json(API.format(id=album["bandcamp_id"]))
+        tracks = data.get("tracks") or []
+    except RuntimeError:
+        tracks = []
+    if not tracks:
+        return fetch_tracks_html(album)
+    out = []
+    for i, t in enumerate(tracks, 1):
         title = (t.get("title") or "").strip()
         out.append({
             "id": str(t.get("track_id") or t.get("id") or ""),
             "track_num": t.get("track_num") or i,
             "title": title,
             "duration": round(float(t.get("duration") or 0), 1),
-            "url": to_https(t.get("file") or t.get("stream_url") or ""),
+            "url": "",
         })
     return out
 
