@@ -6,14 +6,11 @@
  * Данные альбомов: /playlist-builder.json (генерируется Jekyll-плагином).
  * Картинки шапки:  /covers/heroes/heroes.json (список файлов) + сами файлы.
  *
- * Модель подборки:
- *   { title, params: { country:[], label:[], genre:[], v:[0,0,0,0] | null },
- *     items: [{ key, track: { id, n, title, dur, src } | null }], hero }
- *   v = [вес, меланхолия, хаос, ритуальность]; 0 = «неважно».
- *
- * Треки: если у альбома есть собранные треки с прямой ссылкой (src) —
- * играют через <audio> (пауза, перемотка, прогресс). Если ссылки нет
- * или она протухла — откат на официальный iframe Bandcamp.
+ * Плеер: если у альбома есть собранные треки с прямой ссылкой (src) —
+ * играют через <audio> (пауза, перемотка, прогресс). Если ссылки нет —
+ * откат на официальный iframe Bandcamp (bandcamp.com/EmbeddedPlayer),
+ * встроенный прямо в шапку подборки; список треков и длительности
+ * подтягиваются с Bandcamp API и кэшируются в localStorage.
  */
 (function (global) {
   'use strict';
@@ -28,6 +25,10 @@
   var SIZES = 10;
   var MAX_GENRES = 3;
   var DRAFT_KEY = 'atmos_pl_builder_v1';
+  var TRACKS_CACHE_KEY = 'atmos_bc_tracks_v1';
+  var TRACKS_CACHE_TTL = 14 * 24 * 3600 * 1000;
+  var BC_API = 'https://bandcamp.com/api/mobile/24/tralbum_details?tralbum_id={id}&tralbum_type=a';
+  var BC_EMBED = 'https://bandcamp.com/EmbeddedPlayer/';
 
   var cfg = { base: '', sb: null, page: 'builder' };
   var albums = [];
@@ -55,8 +56,12 @@
   var current = -1;
   var audio = null;
   var mode = 'audio'; /* audio | iframe */
+  var iframe = null;
   var iframeTimer = null;
+  var iframeStartedAt = 0;
+  var iframeDuration = 0;
   var playing = false;
+  var playingIndex = -1;
 
   /* ---------- утилиты ---------- */
 
@@ -153,6 +158,108 @@
     return Object.keys(set).sort(function (x, y) { return x.localeCompare(y, 'ru'); });
   }
 
+  /* треки альбома: из json, если собраны, иначе из локального кэша (подтянуто с Bandcamp) */
+  function albumTracks(a) {
+    if (!a) return [];
+    if (a.tracks && a.tracks.length) return a.tracks;
+    var cache = readTracksCache();
+    var row = cache[a.bandcamp_id];
+    if (row && row.at && Date.now() - row.at < TRACKS_CACHE_TTL) return row.tracks || [];
+    return [];
+  }
+
+  function readTracksCache() {
+    try {
+      var d = JSON.parse(localStorage.getItem(TRACKS_CACHE_KEY) || '{}');
+      return d && typeof d === 'object' ? d : {};
+    } catch (e) { return {}; }
+  }
+
+  function writeTracksCache(cache) {
+    try { localStorage.setItem(TRACKS_CACHE_KEY, JSON.stringify(cache)); } catch (e) {}
+  }
+
+  function bcGet(url) {
+    var ctrl = global.AbortController ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 7000) : null;
+    return fetch(url, { signal: ctrl ? ctrl.signal : undefined })
+      .then(function (r) { if (!r.ok) throw new Error('bc ' + r.status); return r.json(); })
+      .then(function (d) { if (timer) clearTimeout(timer); return d; }, function (e) { if (timer) clearTimeout(timer); throw e; });
+  }
+
+  function fetchTracksForAlbum(a) {
+    if (!a || !a.bandcamp_id) return Promise.resolve([]);
+    var url = BC_API.replace('{id}', encodeURIComponent(a.bandcamp_id));
+    return bcGet(url).then(function (d) {
+      var out = ((d && d.tracks) || []).map(function (t, i) {
+        return {
+          id: String(t.track_id || t.id || ''),
+          n: t.track_num || i + 1,
+          title: String(t.title || '').trim(),
+          dur: Math.round(Number(t.duration) || 0),
+          src: ''
+        };
+      }).filter(function (t) { return t.title || t.id; });
+      var cache = readTracksCache();
+      cache[a.bandcamp_id] = { at: Date.now(), tracks: out };
+      writeTracksCache(cache);
+      return out;
+    }).catch(function () { return []; });
+  }
+
+  /* подтянуть списки треков для всех альбомов подборки (если их нет в json) */
+  var tracksQueue = Promise.resolve();
+  function ensureTracks(items) {
+    var keys = {};
+    (items || []).forEach(function (it) { if (it && it.key) keys[it.key] = true; });
+    var pending = [];
+    Object.keys(keys).forEach(function (k) {
+      var a = albumsByKey[k];
+      if (!a || (a.tracks && a.tracks.length) || !a.bandcamp_id) return;
+      if (tracksBusy[a.bandcamp_id]) return;
+      var cache = readTracksCache();
+      var row = cache[a.bandcamp_id];
+      if (row && row.at && Date.now() - row.at < TRACKS_CACHE_TTL) return;
+      pending.push(a);
+    });
+    if (!pending.length) return tracksQueue;
+    pending.forEach(function (a) { tracksBusy[a.bandcamp_id] = true; });
+    tracksQueue = tracksQueue.then(function () {
+      return Promise.all(pending.slice(0, 10).map(function (a) {
+        return fetchTracksForAlbum(a).then(function (r) { delete tracksBusy[a.bandcamp_id]; return r; });
+      }));
+    });
+    return tracksQueue;
+  }
+  var tracksBusy = {};
+
+  /* назначить треки из кэша элементам подборки и перерисовать список */
+  function bindTracks(items) {
+    var changed = false;
+    (items || []).forEach(function (it) {
+      var a = albumsByKey[it.key];
+      if (!a) return;
+      if (a.tracks && a.tracks.length) return;
+      var tr = resolveTrack(it, a);
+      if (tr && tr !== it.track) { it.track = tr; changed = true; }
+    });
+    return changed;
+  }
+
+  /* подтянуть треки и обновить подборку: сначала из кэша, потом с Bandcamp */
+  function loadTracksForItems(items) {
+    var had = bindTracks(items);
+    ensureTracks(items).then(function () {
+      var more = bindTracks(items);
+      if (!had && !more) return;
+      if (current >= 0) return;
+      saveDraft();
+      renderResultShell();
+      refreshBuilder();
+    });
+    return had;
+  }
+
   /* ---------- подбор ---------- */
 
   function matches(a, st) {
@@ -192,7 +299,7 @@
     if (cap1 >= SIZES) return cap1;
     var extra = 0;
     list.forEach(function (a) {
-      var n = (a.tracks && a.tracks.length) || 0;
+      var n = albumTracks(a).length;
       if (n > 1) extra += n - 1;
     });
     return cap1 + extra;
@@ -206,8 +313,8 @@
     /* по одному случайному треку с каждого альбома */
     shuffled.forEach(function (a) {
       if (out.length >= count) return;
-      var opts = a.tracks && a.tracks.length ? a.tracks : null;
-      var tr = opts ? opts[Math.floor(Math.random() * opts.length)] : null;
+      var opts = albumTracks(a);
+      var tr = opts.length ? opts[Math.floor(Math.random() * opts.length)] : null;
       out.push({ key: a.key, track: tr });
       if (tr) {
         used[a.key] = used[a.key] || {};
@@ -222,7 +329,7 @@
       var added = false;
       for (var i = 0; i < shuffled.length && out.length < count; i++) {
         var a = shuffled[i];
-        var opts = a.tracks || [];
+        var opts = albumTracks(a);
         for (var j = 0; j < opts.length; j++) {
           var tr = opts[j];
           if (used[a.key] && used[a.key][tr.id || tr.n]) continue;
@@ -433,6 +540,7 @@
     saveDraft();
     showResult(true);
     setShareButton();
+    loadTracksForItems(state.items);
   }
 
   function saveDraft() {
@@ -460,15 +568,48 @@
 
   /* ---------- результат и плеер ---------- */
 
+  /* есть ли у элемента реальные данные трека (из JSON) или его название известно из кэша */
+  function hasOwnTrack(it) {
+    var t = it && it.track;
+    if (!t) return false;
+    return !!(t.src || t.title);
+  }
+
   function trackTitle(it, a) {
-    return (it.track && it.track.title) ? it.track.title : (a ? a.title : '');
+    if (!hasOwnTrack(it)) return '';
+    var tr = resolveTrack(it, a);
+    return (tr && tr.title) || '';
+  }
+
+  /* трек подборки для плеера: если у item нет трека (json без tracks), берём первый трек альбома из кэша */
+  function resolveTrack(it, a) {
+    var t = it && it.track;
+    if (t && t.src) return t;
+    var list = albumTracks(a);
+    if (list.length) {
+      if (t && t.id) {
+        var all = (a && a.tracks && a.tracks.length) ? a.tracks : list;
+        for (var i = 0; i < all.length; i++) if (all[i].id === t.id) return all[i];
+      }
+      return list[0];
+    }
+    return hasOwnTrack(it) ? t : null;
+  }
+
+  /* данные трека для строки списка: только явно известные (из json или привязанные из кэша) */
+  function ownTrack(it, a) {
+    if (!hasOwnTrack(it)) return null;
+    return resolveTrack(it, a);
   }
 
   function renderResultShell() {
     var st = state;
+    bindTracks(st.items);
     var total = 0;
     st.items.forEach(function (it) {
-      if (it.track) total += Number(it.track.dur) || 0;
+      var a = albumsByKey[it.key];
+      var tr = resolveTrack(it, a);
+      if (tr && tr.dur) total += Number(tr.dur) || 0;
     });
 
     if (el.result) el.result.hidden = false;
@@ -525,18 +666,22 @@
       var artist = document.createElement('a');
       artist.href = cfg.base + (a.artist_url || ('/bands/' + a.key + '.html'));
       artist.textContent = a.artist;
-      artist.addEventListener('click', function (e) { e.stopPropagation(); });
+      artist.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); });
 
       var t = document.createElement('span');
       t.className = 't';
-      t.textContent = ' ' + trackTitle(it, a);
+      var tr = ownTrack(it, a);
+      var ttl = trackTitle(it, a);
+      t.textContent = ' ' + (ttl || 'трек ' + (i + 1));
+      if (!ttl) t.classList.add('is-placeholder');
+      if (!tr || !tr.id) t.style.display = 'none';
 
       var al = document.createElement('span');
       al.className = 'al';
       var alLink = document.createElement('a');
       alLink.href = cfg.base + a.url;
       alLink.textContent = '«' + a.title + '»';
-      alLink.addEventListener('click', function (e) { e.stopPropagation(); });
+      alLink.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); });
       al.appendChild(alLink);
 
       body.appendChild(artist);
@@ -545,7 +690,7 @@
 
       var d = document.createElement('span');
       d.className = 'd';
-      d.textContent = it.track && it.track.dur ? fmtTime(it.track.dur) : '';
+      d.textContent = tr && tr.dur ? fmtTime(tr.dur) : '';
 
       li.appendChild(n); li.appendChild(body); li.appendChild(d);
       li.addEventListener('click', function () { playIndex(i); });
@@ -621,16 +766,22 @@
   function iframeSrc(a, tr) {
     var id = a.bandcamp_id;
     var t = tr && tr.id ? '/track=' + encodeURIComponent(tr.id) : '';
-    return 'https://bandcamp.com/EmbeddedPlayer/album=' + encodeURIComponent(id) + t +
+    return BC_EMBED + 'album=' + encodeURIComponent(id) + t +
       '/size=large/bgcol=0d0c0b/linkcol=b08e5a/tracklist=false/artwork=none/transparent=true/';
   }
 
   function clearPlayer() {
     playing = false;
-    if (iframeTimer) { clearTimeout(iframeTimer); iframeTimer = null; }
+    playingIndex = -1;
+    clearIframeTimer();
     if (audio) {
       try { audio.pause(); audio.removeAttribute('src'); audio.load(); } catch (e) {}
       audio = null;
+    }
+    if (iframe) {
+      iframe.classList.remove('is-playing');
+      try { iframe.src = 'about:blank'; } catch (e) {}
+      iframe = null;
     }
     if (el.frameBox) { el.frameBox.textContent = ''; el.frameBox.hidden = true; }
     if (el.loadingTrack) el.loadingTrack.hidden = true;
@@ -679,10 +830,25 @@
     }
   }
 
+  function clearIframeTimer() {
+    if (iframeTimer) { clearTimeout(iframeTimer); iframeTimer = null; }
+  }
+
+  function iframeTick() {
+    if (!playing || mode !== 'iframe' || !iframe) return;
+    var cur = (Date.now() - iframeStartedAt) / 1000;
+    updateProgress(Math.min(cur, iframeDuration), iframeDuration);
+    if (cur >= iframeDuration) {
+      if (current < state.items.length - 1) playIndex(current + 1);
+      else stopPlayback();
+      return;
+    }
+    iframeTimer = setTimeout(iframeTick, 1000);
+  }
+
   function startIframe(it, a) {
     clearPlayer();
     mode = 'iframe';
-    if (audio) { audio = null; }
 
     if (el.frameBox) {
       el.frameBox.hidden = false;
@@ -690,23 +856,25 @@
       var f = document.createElement('iframe');
       f.src = iframeSrc(a, it.track);
       f.setAttribute('allow', 'autoplay');
+      f.setAttribute('frameborder', '0');
+      f.setAttribute('seamless', '');
       f.title = (a.artist || '') + ' — ' + trackTitle(it, a);
       el.frameBox.appendChild(f);
+      iframe = f;
     }
 
     playing = true;
     setPlayIcon(true);
     markCurrent();
     document.body.classList.add('plb-playing');
-    updateProgress(0, Number(it.track && it.track.dur) || 0);
 
-    /* Bandcamp не сообщает позицию из iframe: по окончании трека (по длительности)
-       просто переходим к следующему */
-    if (iframeTimer) clearTimeout(iframeTimer);
-    var dur = (Number(it.track && it.track.dur) || 240) * 1000;
-    iframeTimer = setTimeout(function () {
-      if (playing && mode === 'iframe' && current < state.items.length - 1) playIndex(current + 1);
-    }, Math.max(30000, dur));
+    var dur = Number((it.track && it.track.dur) || (resolveTrack(it, a) || {}).dur) || 0;
+    iframeDuration = dur || 240;
+    iframeStartedAt = Date.now();
+    updateProgress(0, iframeDuration);
+
+    clearIframeTimer();
+    iframeTimer = setTimeout(iframeTick, 1000);
   }
 
   function playIndex(i) {
@@ -714,6 +882,20 @@
     if (!it) return;
     var a = albumsByKey[it.key];
     if (!a) return;
+
+    if (it.track && it.track.src) {
+      /* аудио */
+    } else {
+      var cached = albumTracks(a);
+      if (cached.length) {
+        if (it.track && it.track.id) {
+          var found = null;
+          for (var k = 0; k < cached.length; k++) if (cached[k].id === it.track.id) found = cached[k];
+          if (found) it.track = found;
+        }
+        if (!it.track || !it.track.src) it.track = cached[0];
+      }
+    }
 
     /* тот же трек: пауза / продолжение */
     if (i === current) {
@@ -787,7 +969,10 @@
     return {
       title: state.title || titleFor(state),
       params: { country: state.country, label: state.label, genre: state.genre, v: state.v },
-      items: state.items,
+      items: state.items.map(function (it) {
+        var tr = it.track;
+        return tr ? { key: it.key, track: { id: tr.id, n: tr.n, title: tr.title, dur: tr.dur } } : { key: it.key, track: null };
+      }),
       hero: String(state.hero || '').indexOf(cfg.base + '/') === 0 ? state.hero.slice(cfg.base.length + 1) : state.hero
     };
   }
@@ -959,15 +1144,18 @@
         state.items = Array.isArray(row.items) ? row.items : [];
         state.hero = row.hero ? (row.hero.indexOf('http') === 0 ? row.hero : cfg.base + '/' + row.hero) : '';
 
-    if (el.loading) el.loading.hidden = true;
-    /* #plb скрыт и на странице конструктора, но там это единственное содержимое */
-    if (el.builder && cfg.page === 'pl') el.builder.hidden = true;
-    if (el.plHead) el.plHead.hidden = false;
+        if (el.loading) el.loading.hidden = true;
+        /* #plb скрыт и на странице конструктора, но там это единственное содержимое */
+        if (el.builder && cfg.page === 'pl') el.builder.hidden = true;
+        if (el.plHead) el.plHead.hidden = false;
         state.dateLabel = row.created_at ? 'собрано ' + new Date(row.created_at).toLocaleDateString('ru-RU') : '';
         if (el.plDate) el.plDate.textContent = state.dateLabel;
 
         document.title = (state.title || 'Подборка') + ' — Atmospheric';
-        waitForAlbums(function () { renderResultShell(); });
+        waitForAlbums(function () {
+          renderResultShell();
+          loadTracksForItems(state.items);
+        });
         if (el.result) el.result.scrollIntoView({ block: 'start' });
         if (el.plAuthor) { el.plAuthor.hidden = true; }
         loadAuthor(row.user_id);
@@ -1061,6 +1249,8 @@
           state.hero = draft.hero ? (draft.hero.indexOf('http') === 0 ? draft.hero : cfg.base + '/' + draft.hero) : '';
           state.items = draft.items;
           showResult(false);
+          loadTracksForItems(state.items);
+          refreshBuilder();
         }
       } catch (e) {}
     }

@@ -55,38 +55,43 @@ permalink: /playlist-builder.html
   <div class="plb-result" id="plb-result" hidden>
     <div class="plb-hero">
       <img id="plb-hero-img" src="" alt="" hidden>
-      <span class="plb-hero-tag">Подборка · конструктор</span>
-      <button class="plb-hero-re" id="plb-rebuild" type="button">↻ Пересобрать</button>
-      <div class="plb-hero-text">
-        <h2 id="plb-hero-title">Случайная подборка</h2>
-        <p id="plb-hero-meta"></p>
+      <div class="plb-hero-top">
+        <span class="plb-hero-tag">Подборка · конструктор</span>
+        <button class="plb-hero-re" id="plb-rebuild" type="button">↻ Пересобрать</button>
       </div>
+      <div class="plb-hero-inner">
+        <div class="plb-hero-text">
+          <h2 id="plb-hero-title">Случайная подборка</h2>
+          <p id="plb-hero-meta"></p>
+        </div>
+        <div class="plb-player">
+          <button class="plb-play" id="plb-play" type="button" aria-label="Играть"></button>
+          <button class="plb-nav" id="plb-prev" type="button" aria-label="Предыдущий трек">‹</button>
+          <button class="plb-nav" id="plb-next" type="button" aria-label="Следующий трек">›</button>
+          <div class="plb-prog">
+            <span id="plb-prog-cur">0:00</span>
+            <div class="plb-prog-track" id="plb-prog-track"><div class="plb-prog-fill" id="plb-prog-fill"></div></div>
+            <span id="plb-prog-dur">—</span>
+          </div>
+        </div>
+        <p class="plb-now" id="plb-now"></p>
+      </div>
+      <div class="plb-frame" id="plb-frame" hidden></div>
     </div>
 
-    <div class="plb-player">
-      <button class="plb-play" id="plb-play" type="button" aria-label="Играть"></button>
-      <button class="plb-nav" id="plb-prev" type="button" aria-label="Предыдущий трек">‹</button>
-      <button class="plb-nav" id="plb-next" type="button" aria-label="Следующий трек">›</button>
-      <div class="plb-prog">
-        <span id="plb-prog-cur">0:00</span>
-        <div class="plb-prog-track" id="plb-prog-track"><div class="plb-prog-fill" id="plb-prog-fill"></div></div>
-        <span id="plb-prog-dur">—</span>
-      </div>
-    </div>
+    <div class="plb-list-wrap">
+      <ol class="plb-tracks" id="plb-tracks"></ol>
 
-    <div class="plb-frame" id="plb-frame" hidden></div>
-    <p class="plb-now" id="plb-now"></p>
-    <ol class="plb-tracks" id="plb-tracks"></ol>
-
-    <div class="plb-foot">
-      <div class="plb-actions">
-        <button class="plb-btn primary" id="plb-save" type="button">Сохранить подборку</button>
-        <button class="plb-btn" id="plb-share" type="button">Поделиться ссылкой</button>
-      </div>
-      <div class="plb-auth" id="plb-auth" hidden>
-        <span class="plb-foot-hint" id="plb-auth-hint">Сохранять подборки и делиться ими могут только зарегистрированные пользователи</span>
-        <a class="plb-btn" id="plb-auth-link" href="{{ site.baseurl }}/profile.html">Войти</a>
-        <a class="plb-btn ghost" id="plb-auth-mine" href="{{ site.baseurl }}/profile.html" hidden>Мои подборки</a>
+      <div class="plb-foot">
+        <div class="plb-actions">
+          <button class="plb-btn primary" id="plb-save" type="button">Сохранить подборку</button>
+          <button class="plb-btn" id="plb-share" type="button">Поделиться ссылкой</button>
+        </div>
+        <div class="plb-auth" id="plb-auth" hidden>
+          <span class="plb-foot-hint" id="plb-auth-hint">Сохранять подборки и делиться ими могут только зарегистрированные пользователи</span>
+          <a class="plb-btn" id="plb-auth-link" href="{{ site.baseurl }}/profile.html">Войти</a>
+          <a class="plb-btn ghost" id="plb-auth-mine" href="{{ site.baseurl }}/profile.html" hidden>Мои подборки</a>
+        </div>
       </div>
     </div>
   </div>
